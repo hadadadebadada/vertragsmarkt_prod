@@ -1,18 +1,22 @@
 import { relations } from "drizzle-orm";
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const contractStatus = pgEnum("contract_status", ["draft", "active", "sold"]);
 export const saleStatus = pgEnum("sale_status", ["pending", "paid", "expired"]);
+export const payoutMethod = pgEnum("payout_method", ["iban", "paypal"]);
+export const payoutStatus = pgEnum("payout_status", ["pending", "paid"]);
 
 export const users = pgTable("users", {
 	id: uuid("id").primaryKey().defaultRandom(),
 	email: text("email").notNull().unique(),
 	name: text("name").notNull(),
 	passwordHash: text("password_hash").notNull(),
-	/** Stripe Connect Express account that receives payouts for sold contracts */
-	stripeAccountId: text("stripe_account_id").unique(),
-	/** true once the Connect onboarding is complete and transfers are enabled */
-	payoutsEnabled: boolean("payouts_enabled").notNull().default(false),
+	/** How Vertragsmarkt pays the seller after a sale (the buyer pays Vertragsmarkt, we forward the money) */
+	payoutMethod: payoutMethod("payout_method"),
+	/** Account holder, for IBAN payouts */
+	payoutHolder: text("payout_holder"),
+	payoutIban: text("payout_iban"),
+	payoutPaypalEmail: text("payout_paypal_email"),
 	createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -56,13 +60,16 @@ export const sales = pgTable("sales", {
 		.notNull()
 		.references(() => users.id, { onDelete: "cascade" }),
 	amount: integer("amount").notNull(),
-	/** Vertragsmarkt's platform fee (5 %), kept as Stripe application fee */
+	/** Vertragsmarkt's platform fee (5 %); the seller is paid `amount - fee` */
 	fee: integer("fee").notNull(),
 	checkoutSessionId: text("checkout_session_id").notNull().unique(),
 	paymentIntentId: text("payment_intent_id"),
 	status: saleStatus("status").notNull().default("pending"),
 	createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	paidAt: timestamp("paid_at", { withTimezone: true }),
+	/** Whether Vertragsmarkt has already transferred the seller's share */
+	payoutStatus: payoutStatus("payout_status").notNull().default("pending"),
+	paidOutAt: timestamp("paid_out_at", { withTimezone: true }),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -72,6 +79,11 @@ export const usersRelations = relations(users, ({ many }) => ({
 export const contractsRelations = relations(contracts, ({ one }) => ({
 	seller: one(users, { fields: [contracts.sellerId], references: [users.id], relationName: "seller" }),
 	buyer: one(users, { fields: [contracts.buyerId], references: [users.id], relationName: "buyer" }),
+}));
+
+export const salesRelations = relations(sales, ({ one }) => ({
+	contract: one(contracts, { fields: [sales.contractId], references: [contracts.id] }),
+	seller: one(users, { fields: [sales.sellerId], references: [users.id] }),
 }));
 
 export type User = typeof users.$inferSelect;

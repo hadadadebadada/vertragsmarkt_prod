@@ -157,7 +157,7 @@ export function ContractForm({
 
 			<div className="flex flex-wrap gap-3">
 				<Button type="submit" name="intent" value="publish" disabled={pending}>
-					{payoutsEnabled ? "Speichern & veröffentlichen" : "Speichern & Auszahlung einrichten"}
+					{payoutsEnabled ? "Speichern & veröffentlichen" : "Speichern & Auszahlung festlegen"}
 				</Button>
 				<Button type="submit" name="intent" value="draft" variant="outline" disabled={pending}>
 					Als Entwurf speichern
@@ -165,8 +165,8 @@ export function ContractForm({
 			</div>
 			{!payoutsEnabled && (
 				<p className="-mt-3 text-sm text-neutral-600">
-					Bevor dein Vertrag online geht, richtest du einmalig über unseren Zahlungspartner Stripe ein, wohin
-					wir dir den Verkaufserlös auszahlen.
+					Bevor dein Vertrag online geht, sagst du uns einmalig, wohin wir dir den Verkaufserlös überweisen
+					sollen (IBAN oder PayPal).
 				</p>
 			)}
 		</form>

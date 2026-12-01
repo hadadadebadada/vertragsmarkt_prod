@@ -5,10 +5,11 @@ import { requireUser } from "@/lib/current-user";
 import {
 	CONTRACT_STATUS_LABEL,
 	formatEuro,
+	hasPayoutDetails,
 	isReserved,
 	listOwnContracts,
+	listOwnPayouts,
 	sellerPayout,
-	syncPayoutStatus,
 } from "@/lib/marketplace";
 import { YnsLink } from "@/ui/yns-link";
 import type { Metadata } from "next";
@@ -16,14 +17,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Meine Verträge · Vertragsmarkt" };
 
 export default async function AccountPage(props: {
-	searchParams: Promise<{ gespeichert?: string; geloescht?: string; fehler?: string }>;
+	searchParams: Promise<{ gespeichert?: string; online?: string; geloescht?: string; fehler?: string }>;
 }) {
 	const searchParams = await props.searchParams;
 	const user = await requireUser("/konto");
-	const [list, payoutsEnabled] = await Promise.all([
-		listOwnContracts(user.id),
-		user.stripeAccountId && !user.payoutsEnabled ? syncPayoutStatus(user) : user.payoutsEnabled,
-	]);
+	const [list, payouts] = await Promise.all([listOwnContracts(user.id), listOwnPayouts(user.id)]);
+	const payoutsEnabled = hasPayoutDetails(user);
+	const payoutByContract = new Map(payouts.map((p) => [p.contractId, p]));
 
 	return (
 		<section>
@@ -34,7 +34,9 @@ export default async function AccountPage(props: {
 				</Button>
 			</div>
 
-			{searchParams.gespeichert && <Notice>Dein Vertrag wurde gespeichert.</Notice>}
+			{searchParams.gespeichert && (
+				<Notice>Dein Vertrag wurde gespeichert{searchParams.online && " und ist jetzt online"}.</Notice>
+			)}
 			{searchParams.geloescht && <Notice>Dein Vertrag wurde gelöscht.</Notice>}
 			{searchParams.fehler === "gesperrt" && (
 				<Notice tone="error">
@@ -87,6 +89,9 @@ export default async function AccountPage(props: {
 											{c.buyer.email}
 										</a>
 										). Bitte schließt jetzt gemeinsam die Vertragsübernahme bei {c.provider} ab.
+										{payoutByContract.get(c.id)?.payoutStatus === "paid"
+											? ` Wir haben dir ${formatEuro(sellerPayout(c.price))} ausgezahlt.`
+											: ` Wir überweisen dir ${formatEuro(sellerPayout(c.price))} in Kürze.`}
 									</p>
 								)}
 

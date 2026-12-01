@@ -49,12 +49,12 @@ export default function SellPage() {
 							"Anbieter, Tarif, Restlaufzeit und deinen Wunschpreis eintragen – jederzeit änderbar.",
 						],
 						[
-							"Auszahlung einrichten",
-							"Einmalig bei unserem Zahlungspartner Stripe deine IBAN hinterlegen. Dann geht dein Angebot online.",
+							"Auszahlung festlegen",
+							"Einmalig deine IBAN oder dein PayPal-Konto hinterlegen. Dann geht dein Angebot online.",
 						],
 						[
 							"Verkauft!",
-							`Der Käufer zahlt sicher über Stripe. Du erhältst den Preis abzüglich ${PLATFORM_FEE_PERCENT} % und ihr schließt die Vertragsübernahme beim Anbieter ab.`,
+							`Der Käufer zahlt sicher an Vertragsmarkt. Wir überweisen dir den Preis abzüglich ${PLATFORM_FEE_PERCENT} % und ihr schließt die Vertragsübernahme beim Anbieter ab.`,
 						],
 					].map(([title, text], i) => (
 						<li key={title} className="rounded-lg border p-4">

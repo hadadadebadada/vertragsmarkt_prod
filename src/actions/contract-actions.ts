@@ -1,20 +1,22 @@
 "use server";
 
-import { contracts, getDb } from "@/db";
+import { contracts, getDb, users } from "@/db";
 import { publicUrl } from "@/env.mjs";
+import { getSession } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/current-user";
 import {
 	MIN_PRICE_CENTS,
 	PROVIDERS,
 	PurchaseError,
-	createOnboardingLink,
 	getOwnContract,
+	hasPayoutDetails,
+	isValidIban,
 	lockedForSeller,
+	markPayoutPaid,
+	normalizeIban,
 	parseEuroToCents,
 	startPurchase,
-	syncPayoutStatus,
 } from "@/lib/marketplace";
-import { getStripe } from "@/lib/monthly-payment";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -79,7 +81,7 @@ export async function saveContractAction(
 		description: parsed.data.description ?? "",
 	};
 	const wantsPublish = formData.get("intent") === "publish";
-	const canPublish = wantsPublish && (await syncPayoutStatus(user));
+	const canPublish = wantsPublish && hasPayoutDetails(user);
 
 	const db = getDb();
 	let contractId: string;
@@ -128,7 +130,7 @@ export async function setContractStatusAction(formData: FormData) {
 	if (!contract || lockedForSeller(contract)) {
 		redirect("/konto?fehler=gesperrt");
 	}
-	if (status === "active" && !(await syncPayoutStatus(user))) {
+	if (status === "active" && !hasPayoutDetails(user)) {
 		redirect(`/konto/auszahlung?vertrag=${contract.id}`);
 	}
 	await getDb()
@@ -153,28 +155,81 @@ export async function deleteContractAction(formData: FormData) {
 	redirect("/konto?geloescht=1");
 }
 
-/** Starts or continues the Stripe Connect onboarding so the seller can receive money. */
-export async function startPayoutOnboardingAction(formData: FormData) {
+export type PayoutFormState =
+	| { error?: string; fieldErrors?: Record<string, string[] | undefined>; values?: Record<string, string> }
+	| undefined;
+
+const payoutSchema = z.discriminatedUnion("method", [
+	z.object({
+		method: z.literal("iban"),
+		holder: z.string().trim().min(3, "Bitte gib den Namen des Kontoinhabers an.").max(120),
+		iban: z
+			.string()
+			.refine(isValidIban, "Diese IBAN ist ungültig. Bitte prüfe deine Eingabe.")
+			.transform(normalizeIban),
+	}),
+	z.object({
+		method: z.literal("paypal"),
+		paypalEmail: z
+			.string()
+			.trim()
+			.toLowerCase()
+			.email("Bitte gib die E-Mail-Adresse deines PayPal-Kontos an."),
+	}),
+]);
+
+/** Saves where Vertragsmarkt should send the seller's share, and publishes a waiting draft. */
+export async function savePayoutAction(
+	_state: PayoutFormState,
+	formData: FormData,
+): Promise<PayoutFormState> {
 	const user = await currentUserOrLogin("/konto/auszahlung");
-	const contractId =
-		typeof formData.get("vertrag") === "string" ? String(formData.get("vertrag")) : undefined;
-	let url: string;
-	try {
-		url = await createOnboardingLink(user, publicUrl, contractId);
-	} catch (error) {
-		console.error("Stripe Connect onboarding failed:", error);
-		const query = new URLSearchParams({ fehler: "stripe", ...(contractId && { vertrag: contractId }) });
-		redirect(`/konto/auszahlung?${query}`);
+	const values = Object.fromEntries(
+		[...formData.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")),
+	) as Record<string, string>;
+
+	const parsed = payoutSchema.safeParse(values);
+	if (!parsed.success) {
+		return { fieldErrors: parsed.error.flatten().fieldErrors, values };
 	}
-	redirect(url);
+	const data = parsed.data;
+	await getDb()
+		.update(users)
+		.set(
+			data.method === "iban"
+				? { payoutMethod: "iban", payoutHolder: data.holder, payoutIban: data.iban, payoutPaypalEmail: null }
+				: {
+						payoutMethod: "paypal",
+						payoutPaypalEmail: data.paypalEmail,
+						payoutHolder: null,
+						payoutIban: null,
+					},
+		)
+		.where(eq(users.id, user.id));
+
+	// The seller came here from "Speichern & veröffentlichen": put that contract online now
+	const contractId = values.vertrag;
+	if (contractId) {
+		const contract = await getOwnContract(user.id, contractId);
+		if (contract?.status === "draft") {
+			await getDb()
+				.update(contracts)
+				.set({ status: "active", updatedAt: new Date() })
+				.where(and(eq(contracts.id, contract.id), eq(contracts.sellerId, user.id)));
+			revalidatePath("/marktplatz");
+			revalidatePath("/konto");
+			redirect(`/konto?gespeichert=${contract.id}&online=1`);
+		}
+	}
+	revalidatePath("/konto/auszahlung");
+	redirect("/konto/auszahlung?gespeichert=1");
 }
 
-/** Opens the seller's Stripe Express dashboard (payouts, bank account). */
-export async function openPayoutDashboardAction() {
-	const user = await currentUserOrLogin("/konto/auszahlung");
-	if (!user.stripeAccountId) redirect("/konto/auszahlung");
-	const link = await getStripe().accounts.createLoginLink(user.stripeAccountId);
-	redirect(link.url);
+/** Shop admin only: the seller's share of this sale has been transferred. */
+export async function markPayoutPaidAction(formData: FormData) {
+	const session = await getSession();
+	if (session?.user.role !== "admin") redirect("/login?next=/admin/auszahlungen");
+	await markPayoutPaid(String(formData.get("id") ?? ""));
 }
 
 export async function buyContractAction(_state: { error?: string } | undefined, formData: FormData) {

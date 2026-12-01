@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/current-user";
+import { hasPayoutDetails } from "@/lib/marketplace";
 import { centsToInput, getOwnContract, lockedForSeller } from "@/lib/marketplace";
 import { ContractForm } from "@/ui/marketplace/contract-form";
 import type { Metadata } from "next";
@@ -17,7 +18,7 @@ export default async function EditContractPage(props: { params: Promise<{ id: st
 		<section>
 			<h1 className="mb-6 text-2xl font-bold">Vertrag bearbeiten</h1>
 			<ContractForm
-				payoutsEnabled={user.payoutsEnabled}
+				payoutsEnabled={hasPayoutDetails(user)}
 				initial={{
 					id: contract.id,
 					provider: contract.provider,

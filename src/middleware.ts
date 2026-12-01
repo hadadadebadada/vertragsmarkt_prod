@@ -5,6 +5,7 @@ import { getSessionFromRequest, refreshSession } from "./lib/auth";
 /** Paths that need a signed-in user, and which role is required. */
 const ProtectedPaths: { prefix: string; role?: "admin" }[] = [
 	{ prefix: "/orders", role: "admin" },
+	{ prefix: "/admin", role: "admin" },
 	{ prefix: "/konto" },
 ];
 
@@ -23,5 +24,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/orders/:path*", "/konto/:path*"],
+	matcher: ["/orders/:path*", "/admin/:path*", "/konto/:path*"],
 };

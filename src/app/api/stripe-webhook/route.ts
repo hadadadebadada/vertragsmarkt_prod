@@ -1,5 +1,5 @@
 import { env } from "@/env.mjs";
-import { completePurchase, releasePurchase, storePayoutStatus } from "@/lib/marketplace";
+import { completePurchase, releasePurchase } from "@/lib/marketplace";
 import { ensureSubscriptionEnds } from "@/lib/monthly-payment";
 import { unpackPromise } from "@/lib/utils";
 import * as Commerce from "commerce-kit";
@@ -7,9 +7,7 @@ import { cartMetadataSchema } from "commerce-kit/internal";
 import { revalidateTag } from "next/cache";
 
 export async function POST(request: Request) {
-	// Platform events use STRIPE_WEBHOOK_SECRET. Connect events (account.updated of sellers) come from a
-	// separate "connected accounts" endpoint in Stripe with its own secret, STRIPE_CONNECT_WEBHOOK_SECRET.
-	const secrets = [env.STRIPE_WEBHOOK_SECRET, env.STRIPE_CONNECT_WEBHOOK_SECRET].filter(Boolean) as string[];
+	const secrets = [env.STRIPE_WEBHOOK_SECRET].filter(Boolean) as string[];
 	if (secrets.length === 0) {
 		return new Response("STRIPE_WEBHOOK_SECRET is not configured", { status: 500 });
 	}
@@ -88,10 +86,6 @@ export async function POST(request: Request) {
 		case "checkout.session.expired":
 		case "checkout.session.async_payment_failed":
 			await releasePurchase(event.data.object);
-			break;
-
-		case "account.updated":
-			await storePayoutStatus(event.data.object);
 			break;
 
 		default:

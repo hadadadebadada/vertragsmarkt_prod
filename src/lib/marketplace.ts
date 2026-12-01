@@ -4,7 +4,7 @@ import { getStripe } from "@/lib/monthly-payment";
 import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import type Stripe from "stripe";
-import { platformFee } from "./marketplace-shared";
+import { hasPayoutDetails, platformFee } from "./marketplace-shared";
 
 export * from "./marketplace-shared";
 
@@ -31,7 +31,7 @@ export async function getMarketContract(id: string) {
 	if (!isUuid(id)) return null;
 	const contract = await getDb().query.contracts.findFirst({
 		where: eq(contracts.id, id),
-		with: { seller: { columns: { id: true, name: true, payoutsEnabled: true } } },
+		with: { seller: { columns: { id: true, name: true } } },
 	});
 	return contract ?? null;
 }
@@ -63,66 +63,45 @@ export async function listPurchases(userId: string) {
 
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
-/*──────────────── Stripe Connect (seller payouts) ────────────────*/
+/*──────────────── Seller payouts (Vertragsmarkt is the middleman) ────────────────*/
 
-/** Creates (once) the seller's Stripe Express account and returns an onboarding link. */
-export async function createOnboardingLink(user: User, baseUrl: string, contractId?: string) {
-	const stripe = getStripe();
-	let accountId = user.stripeAccountId;
-	if (!accountId) {
-		const account = await stripe.accounts.create({
-			type: "express",
-			country: "DE",
-			email: user.email,
-			business_type: "individual",
-			capabilities: { transfers: { requested: true } },
-			business_profile: {
-				product_description: "Privatverkauf eines Mobilfunkvertrags über Vertragsmarkt",
-				mcc: "4814",
-			},
-			metadata: { user_id: user.id },
-		});
-		accountId = account.id;
-		// Only set it if no concurrent request did, so a user never ends up with two accounts
-		const [updated] = await getDb()
-			.update(users)
-			.set({ stripeAccountId: accountId })
-			.where(and(eq(users.id, user.id), isNull(users.stripeAccountId)))
-			.returning();
-		if (!updated) {
-			await stripe.accounts.del(accountId).catch(() => {});
-			const fresh = await getDb().query.users.findFirst({ where: eq(users.id, user.id) });
-			accountId = fresh?.stripeAccountId ?? null;
-			if (!accountId) throw new Error("Could not create Stripe account");
-		}
-	}
-
-	const query = contractId && isUuid(contractId) ? `&vertrag=${contractId}` : "";
-	const link = await stripe.accountLinks.create({
-		account: accountId,
-		type: "account_onboarding",
-		refresh_url: `${baseUrl}/konto/auszahlung?refresh=1${query}`,
-		return_url: `${baseUrl}/konto/auszahlung${query ? `?${query.slice(1)}` : ""}`,
+/** Sales of a seller with the status of their payout, newest first. */
+export async function listOwnPayouts(userId: string) {
+	return getDb().query.sales.findMany({
+		where: and(eq(sales.sellerId, userId), eq(sales.status, "paid")),
+		orderBy: desc(sales.paidAt),
 	});
-	return link.url;
 }
 
-const accountReady = (account: Stripe.Account) =>
-	account.details_submitted && account.capabilities?.transfers === "active";
-
-/** Re-reads the Connect account from Stripe and stores whether the seller can receive money. */
-export async function syncPayoutStatus(user: Pick<User, "id" | "stripeAccountId" | "payoutsEnabled">) {
-	if (!user.stripeAccountId) return false;
-	const account = await getStripe().accounts.retrieve(user.stripeAccountId);
-	return storePayoutStatus(account, user.payoutsEnabled);
+/** Paid sales whose seller share has not been transferred yet, oldest first, with the seller's payout details. */
+export async function listPendingPayouts() {
+	return getDb().query.sales.findMany({
+		where: and(eq(sales.status, "paid"), eq(sales.payoutStatus, "pending")),
+		orderBy: sales.paidAt,
+		with: {
+			contract: { columns: { provider: true, tariff: true } },
+			seller: {
+				columns: {
+					name: true,
+					email: true,
+					payoutMethod: true,
+					payoutHolder: true,
+					payoutIban: true,
+					payoutPaypalEmail: true,
+				},
+			},
+		},
+	});
 }
 
-export async function storePayoutStatus(account: Stripe.Account, previous?: boolean) {
-	const ready = accountReady(account);
-	if (ready !== previous) {
-		await getDb().update(users).set({ payoutsEnabled: ready }).where(eq(users.stripeAccountId, account.id));
-	}
-	return ready;
+export async function markPayoutPaid(saleId: string) {
+	if (!isUuid(saleId)) return;
+	await getDb()
+		.update(sales)
+		.set({ payoutStatus: "paid", paidOutAt: new Date() })
+		.where(and(eq(sales.id, saleId), eq(sales.status, "paid"), eq(sales.payoutStatus, "pending")));
+	revalidatePath("/admin/auszahlungen");
+	revalidatePath("/konto");
 }
 
 /*──────────────── Buying ────────────────*/
@@ -131,7 +110,7 @@ export class PurchaseError extends Error {}
 
 /**
  * Reserves the contract for the buyer and opens a Stripe Checkout session.
- * The buyer pays the full price; Stripe transfers it to the seller minus the 5 % application fee.
+ * The buyer pays the full price to Vertragsmarkt, which later pays the seller the price minus the 5 % fee.
  */
 export async function startPurchase(buyer: User, contractId: string, baseUrl: string) {
 	const contract = await getMarketContract(contractId);
@@ -142,7 +121,7 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 		throw new PurchaseError("Du kannst deinen eigenen Vertrag nicht kaufen.");
 	}
 	const seller = await getDb().query.users.findFirst({ where: eq(users.id, contract.sellerId) });
-	if (!seller?.stripeAccountId || !seller.payoutsEnabled) {
+	if (!seller || !hasPayoutDetails(seller)) {
 		throw new PurchaseError("Der Verkäufer kann gerade keine Zahlungen empfangen. Bitte versuche es später.");
 	}
 
@@ -201,8 +180,6 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 				},
 			],
 			payment_intent_data: {
-				application_fee_amount: fee,
-				transfer_data: { destination: seller.stripeAccountId },
 				description: `Vertragsübernahme ${name}`,
 				metadata,
 			},
