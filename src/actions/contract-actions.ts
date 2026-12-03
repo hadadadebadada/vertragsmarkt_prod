@@ -5,8 +5,9 @@ import { publicUrl } from "@/env.mjs";
 import { getSession } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/current-user";
 import {
+	CATEGORY_KEYS,
+	MAX_IMAGES,
 	MIN_PRICE_CENTS,
-	PROVIDERS,
 	PurchaseError,
 	getOwnContract,
 	hasPayoutDetails,
@@ -15,8 +16,10 @@ import {
 	markPayoutPaid,
 	normalizeIban,
 	parseEuroToCents,
+	publishErrors,
 	startPurchase,
 } from "@/lib/marketplace";
+import { deleteImages, imageOwner, isImageKey } from "@/lib/storage";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -39,19 +42,46 @@ const euro = (label: string, min: number, max: number) =>
 		return cents;
 	});
 
-const contractSchema = z.object({
-	provider: z.enum(PROVIDERS, { errorMap: () => ({ message: "Bitte wähle einen Anbieter." }) }),
-	tariff: z.string().trim().min(2, "Bitte gib den Tarifnamen an.").max(120),
-	monthlyFee: euro("die monatliche Grundgebühr", 0, 50_000),
-	remainingMonths: z.coerce
-		.number({ invalid_type_error: "Bitte gib die Restlaufzeit in Monaten an." })
-		.int("Bitte gib ganze Monate an.")
-		.min(1, "Die Restlaufzeit muss mindestens 1 Monat betragen.")
-		.max(48, "Die Restlaufzeit darf höchstens 48 Monate betragen."),
-	dataVolume: z.string().trim().max(60).optional(),
-	description: z.string().trim().max(5000).optional(),
-	price: euro("einen Verkaufspreis", MIN_PRICE_CENTS, 1_000_000),
-});
+const contractSchema = z
+	.object({
+		category: z.enum(CATEGORY_KEYS, { errorMap: () => ({ message: "Bitte wähle eine Kategorie." }) }),
+		provider: z.string().trim().min(2, "Bitte gib den Anbieter an.").max(80),
+		tariff: z.string().trim().min(2, "Bitte gib den Namen des Vertrags an.").max(120),
+		city: z.string().trim().max(80).optional(),
+		monthlyFee: euro("die monatlichen Kosten", 0, 50_000),
+		remainingMonths: z.coerce
+			.number({ invalid_type_error: "Bitte gib die Restlaufzeit in Monaten an." })
+			.int("Bitte gib ganze Monate an.")
+			.min(1, "Die Restlaufzeit muss mindestens 1 Monat betragen.")
+			.max(48, "Die Restlaufzeit darf höchstens 48 Monate betragen."),
+		dataVolume: z.string().trim().max(60).optional(),
+		description: z.string().trim().max(5000).optional(),
+		price: euro("einen Verkaufspreis", MIN_PRICE_CENTS, 1_000_000),
+		contractNumber: z.string().trim().max(30).optional(),
+	})
+	.superRefine((data, ctx) => {
+		if (data.category === "mobilfunk") {
+			if (data.contractNumber && !/^[0-9+()/\s-]*$/.test(data.contractNumber)) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["contractNumber"],
+					message: "Bitte gib nur die Rufnummer an, z. B. 0177 1234567.",
+				});
+			}
+		} else if (data.contractNumber && !/^[\p{L}0-9 ./()-]*$/u.test(data.contractNumber)) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["contractNumber"],
+				message: "Bitte gib nur Buchstaben, Ziffern und die Zeichen . / - an.",
+			});
+		}
+	});
+
+/** The uploaded images the seller keeps: only their own uploads, no duplicates, at most MAX_IMAGES. */
+function validImages(userId: string, formData: FormData) {
+	const keys = formData.getAll("images").filter((k): k is string => typeof k === "string" && isImageKey(k));
+	return [...new Set(keys)].filter((k) => imageOwner(k) === userId).slice(0, MAX_IMAGES);
+}
 
 async function currentUserOrLogin(returnTo: string) {
 	const user = await getCurrentUser();
@@ -70,17 +100,34 @@ export async function saveContractAction(
 	const values = Object.fromEntries(
 		[...formData.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")),
 	) as Record<string, string>;
+	// FormData has one entry per image; keep them all so the form can show them again after an error
+	values.images = formData
+		.getAll("images")
+		.filter((k) => typeof k === "string")
+		.join(",");
 
 	const parsed = contractSchema.safeParse(values);
 	if (!parsed.success) {
 		return { fieldErrors: parsed.error.flatten().fieldErrors, values };
 	}
+	const wantsPublish = formData.get("intent") === "publish";
+	const committed = formData.get("commitment") === "on";
+	if (wantsPublish) {
+		const missing = publishErrors(parsed.data, committed);
+		if (Object.keys(missing).length > 0) return { fieldErrors: missing, values };
+	}
 	const data = {
 		...parsed.data,
 		dataVolume: parsed.data.dataVolume || null,
 		description: parsed.data.description ?? "",
+		contractNumber: parsed.data.contractNumber || null,
+		city: parsed.data.city || null,
+		images: validImages(user.id, formData),
+		// Showing the number only matters for mobile numbers (special numbers can be worth more)
+		showContractNumber: parsed.data.category === "mobilfunk" && formData.get("showNumber") === "on",
+		// The seller enters today's remaining term, from here on it counts down by itself
+		remainingMonthsSetAt: new Date(),
 	};
-	const wantsPublish = formData.get("intent") === "publish";
 	const canPublish = wantsPublish && hasPayoutDetails(user);
 
 	const db = getDb();
@@ -98,15 +145,23 @@ export async function saveContractAction(
 			.update(contracts)
 			.set({
 				...data,
+				transferCommitmentAt: committed ? (existing.transferCommitmentAt ?? new Date()) : null,
 				updatedAt: new Date(),
 				...(wantsPublish && { status: canPublish ? "active" : "draft" }),
 			})
 			.where(and(eq(contracts.id, existing.id), eq(contracts.sellerId, user.id)));
+		// Images the seller removed are no longer needed in the bucket
+		await deleteImages(existing.images.filter((key) => !data.images.includes(key)));
 		contractId = existing.id;
 	} else {
 		const [created] = await db
 			.insert(contracts)
-			.values({ ...data, sellerId: user.id, status: canPublish ? "active" : "draft" })
+			.values({
+				...data,
+				sellerId: user.id,
+				transferCommitmentAt: committed ? new Date() : null,
+				status: canPublish ? "active" : "draft",
+			})
 			.returning({ id: contracts.id });
 		if (!created) return { error: "Speichern fehlgeschlagen.", values };
 		contractId = created.id;
@@ -130,6 +185,12 @@ export async function setContractStatusAction(formData: FormData) {
 	if (!contract || lockedForSeller(contract)) {
 		redirect("/konto?fehler=gesperrt");
 	}
+	if (
+		status === "active" &&
+		Object.keys(publishErrors(contract, !!contract.transferCommitmentAt)).length > 0
+	) {
+		redirect(`/konto/vertraege/${contract.id}?fehler=pflichtangaben`);
+	}
 	if (status === "active" && !hasPayoutDetails(user)) {
 		redirect(`/konto/auszahlung?vertrag=${contract.id}`);
 	}
@@ -150,6 +211,7 @@ export async function deleteContractAction(formData: FormData) {
 	await getDb()
 		.delete(contracts)
 		.where(and(eq(contracts.id, contract.id), eq(contracts.sellerId, user.id)));
+	await deleteImages(contract.images);
 	revalidatePath("/marktplatz");
 	revalidatePath("/konto");
 	redirect("/konto?geloescht=1");
@@ -211,7 +273,10 @@ export async function savePayoutAction(
 	const contractId = values.vertrag;
 	if (contractId) {
 		const contract = await getOwnContract(user.id, contractId);
-		if (contract?.status === "draft") {
+		if (
+			contract?.status === "draft" &&
+			Object.keys(publishErrors(contract, !!contract.transferCommitmentAt)).length === 0
+		) {
 			await getDb()
 				.update(contracts)
 				.set({ status: "active", updatedAt: new Date() })

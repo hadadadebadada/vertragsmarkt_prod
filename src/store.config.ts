@@ -1,10 +1,10 @@
+import type { StaticImageData } from "next/image";
 // import AccessoriesImage from "@/images/accessories.jpg";
 // import ApparelImage from "@/images/apparel.jpg";
 
-import MobileImage from "@/images/mobile.png";
-
 export const config = {
-	categories: [{ name: "Gebrauchten Mobilvertrag Kaufen", slug: "kaufen", image: MobileImage }],
+	// "Gebrauchten Mobilvertrag Kaufen" (/category/kaufen) is disabled, the Marktplatz replaces it
+	categories: [] as { name: string; slug: string; image: StaticImageData }[],
 
 	social: {
 		x: "https://x.com/yourstore",

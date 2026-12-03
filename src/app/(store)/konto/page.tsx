@@ -4,12 +4,15 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/current-user";
 import {
 	CONTRACT_STATUS_LABEL,
+	categoryOf,
+	currentRemainingMonths,
 	formatEuro,
 	hasPayoutDetails,
 	isReserved,
 	listOwnContracts,
 	listOwnPayouts,
 	sellerPayout,
+	transferInfo,
 } from "@/lib/marketplace";
 import { YnsLink } from "@/ui/yns-link";
 import type { Metadata } from "next";
@@ -69,11 +72,13 @@ export default async function AccountPage(props: {
 							<li key={c.id} className="rounded-lg border p-4">
 								<div className="flex flex-wrap items-start justify-between gap-3">
 									<div>
-										<p className="text-sm text-neutral-500">{c.provider}</p>
+										<p className="text-sm text-neutral-500">
+											{categoryOf(c.category).label} · {c.provider}
+										</p>
 										<p className="font-semibold">{c.tariff}</p>
 										<p className="mt-1 text-sm text-neutral-700 tabular-nums">
 											{formatEuro(c.price)} · du erhältst {formatEuro(sellerPayout(c.price))} ·{" "}
-											{c.remainingMonths} Monate Restlaufzeit
+											{currentRemainingMonths(c)} Monate Restlaufzeit
 										</p>
 									</div>
 									<Badge variant={c.status === "active" ? "default" : "secondary"}>
@@ -82,17 +87,44 @@ export default async function AccountPage(props: {
 								</div>
 
 								{c.status === "sold" && c.buyer && (
-									<p className="mt-3 rounded-md bg-neutral-50 p-3 text-sm">
-										Verkauft{c.soldAt && ` am ${c.soldAt.toLocaleDateString("de-DE")}`} an{" "}
-										<strong>{c.buyer.name}</strong> (
-										<a className="underline" href={`mailto:${c.buyer.email}`}>
-											{c.buyer.email}
-										</a>
-										). Bitte schließt jetzt gemeinsam die Vertragsübernahme bei {c.provider} ab.
-										{payoutByContract.get(c.id)?.payoutStatus === "paid"
-											? ` Wir haben dir ${formatEuro(sellerPayout(c.price))} ausgezahlt.`
-											: ` Wir überweisen dir ${formatEuro(sellerPayout(c.price))} in Kürze.`}
-									</p>
+									<div className="mt-3 grid gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+										<p className="font-semibold">
+											Verkauft{c.soldAt && ` am ${c.soldAt.toLocaleDateString("de-DE")}`} – bitte schreibe den
+											Vertrag jetzt auf den Käufer um
+										</p>
+										<p>
+											Käufer: <strong>{c.buyer.name}</strong> (
+											<a className="underline" href={`mailto:${c.buyer.email}`}>
+												{c.buyer.email}
+											</a>
+											)
+											{c.contractNumber && (
+												<>
+													{" "}
+													· {categoryOf(c.category).numberLabel}{" "}
+													<strong className="tabular-nums">{c.contractNumber}</strong>
+												</>
+											)}
+										</p>
+										<p>{transferInfo(c).sellerSteps}</p>
+										{transferInfo(c).transferUrl && (
+											<p>
+												<a
+													href={transferInfo(c).transferUrl ?? undefined}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="font-medium underline"
+												>
+													{transferInfo(c).transferLabel}
+												</a>
+											</p>
+										)}
+										<p>
+											{payoutByContract.get(c.id)?.payoutStatus === "paid"
+												? `Wir haben dir ${formatEuro(sellerPayout(c.price))} ausgezahlt.`
+												: `Wir überweisen dir ${formatEuro(sellerPayout(c.price))} in Kürze.`}
+										</p>
+									</div>
 								)}
 
 								{!locked && (

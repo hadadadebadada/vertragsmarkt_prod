@@ -1,10 +1,22 @@
 import "server-only";
-import { type Contract, type User, contracts, getDb, sales, users } from "@/db";
+import { type Contract, type Sale, type User, contracts, getDb, sales, users } from "@/db";
+import { publicUrl } from "@/env.mjs";
 import { getStripe } from "@/lib/monthly-payment";
-import { and, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import type Stripe from "stripe";
-import { hasPayoutDetails, platformFee } from "./marketplace-shared";
+import { sendMail } from "./mail";
+import {
+	type CategoryKey,
+	type MarketSort,
+	categoryOf,
+	currentRemainingMonths,
+	formatEuro,
+	hasPayoutDetails,
+	platformFee,
+	sellerPayout,
+	transferInfo,
+} from "./marketplace-shared";
 
 export * from "./marketplace-shared";
 
@@ -18,13 +30,51 @@ export const isReserved = (contract: Pick<Contract, "reservedUntil">) =>
 
 /*──────────────── Queries ────────────────*/
 
-export async function listMarketContracts(limit = 100) {
-	return getDb()
+export type MarketFilters = {
+	category?: CategoryKey;
+	/** Matches provider, contract name, city and description */
+	q?: string;
+	/** Highest price in cents */
+	maxPrice?: number;
+	sort?: MarketSort;
+	limit?: number;
+};
+
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
+export async function listMarketContracts({
+	category,
+	q,
+	maxPrice,
+	sort = "neu",
+	limit = 100,
+}: MarketFilters = {}) {
+	const term = q?.trim().slice(0, 80);
+	const active = await getDb()
 		.select()
 		.from(contracts)
-		.where(eq(contracts.status, "active"))
-		.orderBy(desc(contracts.createdAt))
-		.limit(limit);
+		.where(
+			and(
+				eq(contracts.status, "active"),
+				category ? eq(contracts.category, category) : undefined,
+				maxPrice !== undefined ? lte(contracts.price, maxPrice) : undefined,
+				term
+					? or(
+							ilike(contracts.provider, `%${escapeLike(term)}%`),
+							ilike(contracts.tariff, `%${escapeLike(term)}%`),
+							ilike(contracts.city, `%${escapeLike(term)}%`),
+							ilike(contracts.description, `%${escapeLike(term)}%`),
+						)
+					: undefined,
+			),
+		)
+		.orderBy(desc(contracts.createdAt));
+	// The term counts down while a contract is online; once it is used up the contract disappears
+	const live = active.filter((c) => currentRemainingMonths(c) >= 1);
+	if (sort === "preis-auf") live.sort((a, b) => a.price - b.price);
+	if (sort === "preis-ab") live.sort((a, b) => b.price - a.price);
+	if (sort === "monatlich-auf") live.sort((a, b) => a.monthlyFee - b.monthlyFee);
+	return live.slice(0, limit);
 }
 
 export async function getMarketContract(id: string) {
@@ -120,6 +170,10 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 	if (contract.sellerId === buyer.id) {
 		throw new PurchaseError("Du kannst deinen eigenen Vertrag nicht kaufen.");
 	}
+	const remainingMonths = currentRemainingMonths(contract);
+	if (remainingMonths < 1) {
+		throw new PurchaseError("Die Laufzeit dieses Vertrags ist abgelaufen.");
+	}
 	const seller = await getDb().query.users.findFirst({ where: eq(users.id, contract.sellerId) });
 	if (!seller || !hasPayoutDetails(seller)) {
 		throw new PurchaseError("Der Verkäufer kann gerade keine Zahlungen empfangen. Bitte versuche es später.");
@@ -174,7 +228,7 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 						unit_amount: contract.price,
 						product_data: {
 							name: `Vertragsübernahme: ${name}`,
-							description: `Restlaufzeit ${contract.remainingMonths} Monate · verkauft von ${seller.name}`,
+							description: `Restlaufzeit ${remainingMonths} Monate · verkauft von ${seller.name}`,
 						},
 					},
 				},
@@ -187,7 +241,7 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 			custom_text: {
 				submit: {
 					message:
-						"Du kaufst diesen Vertrag direkt vom Verkäufer. Nach der Zahlung erhältst du seine Kontaktdaten, um die Vertragsübernahme beim Anbieter abzuschließen.",
+						"Du zahlst jetzt nur den Kaufpreis an Vertragsmarkt. Die monatliche Grundgebühr und die einmalige Übernahmegebühr zahlst du nach der Übernahme direkt an deinen Anbieter. Nach der Zahlung erhältst du die Daten des Vertrags und die Kontaktdaten des Verkäufers.",
 				},
 			},
 			success_url: `${baseUrl}/marktplatz/kauf?session_id={CHECKOUT_SESSION_ID}`,
@@ -227,7 +281,7 @@ export async function completePurchase(sessionOrId: string | Stripe.Checkout.Ses
 	}
 
 	const db = getDb();
-	return db.transaction(async (tx) => {
+	const { sale, fresh } = await db.transaction(async (tx) => {
 		const [sale] = await tx
 			.update(sales)
 			.set({
@@ -239,7 +293,10 @@ export async function completePurchase(sessionOrId: string | Stripe.Checkout.Ses
 			.returning();
 		if (!sale) {
 			// Already completed earlier
-			return tx.query.sales.findFirst({ where: eq(sales.checkoutSessionId, session.id) });
+			return {
+				sale: await tx.query.sales.findFirst({ where: eq(sales.checkoutSessionId, session.id) }),
+				fresh: false,
+			};
 		}
 		await tx
 			.update(contracts)
@@ -253,7 +310,46 @@ export async function completePurchase(sessionOrId: string | Stripe.Checkout.Ses
 			})
 			.where(eq(contracts.id, sale.contractId));
 		revalidatePath("/marktplatz");
-		return sale;
+		return { sale, fresh: true };
+	});
+	// Only the call that actually completed the sale notifies, so success page and webhook never double-send
+	if (fresh && sale) {
+		await notifySellerOfSale(sale).catch((error) => console.error("Seller notification failed:", error));
+	}
+	return sale ?? null;
+}
+
+/** Tells the seller their contract is sold and what to do next: write it over to the buyer. */
+async function notifySellerOfSale(sale: Sale) {
+	const contract = await getDb().query.contracts.findFirst({
+		where: eq(contracts.id, sale.contractId),
+		with: { seller: true, buyer: true },
+	});
+	if (!contract?.seller || !contract.buyer) return;
+	const info = transferInfo(contract);
+	const name = `${contract.provider} ${contract.tariff}`;
+
+	await sendMail({
+		to: contract.seller.email,
+		subject: `Dein Vertrag wurde verkauft: ${name}`,
+		text: [
+			`Hallo ${contract.seller.name},`,
+			"",
+			`dein Vertrag ${name} (${categoryOf(contract.category).numberLabel} ${contract.contractNumber ?? "–"}) wurde für ${formatEuro(sale.amount)} verkauft.`,
+			"",
+			"Was jetzt zu tun ist: Bitte schreibe den Vertrag jetzt auf den Käufer um.",
+			`Käufer: ${contract.buyer.name} (${contract.buyer.email})`,
+			"",
+			info
+				? info.sellerSteps
+				: `Beantrage gemeinsam mit dem Käufer die Vertragsübernahme bei ${contract.provider}.`,
+			info ? `${info.transferLabel}: ${info.transferUrl}` : "",
+			"",
+			`Wir überweisen dir ${formatEuro(sellerPayout(sale.amount))} (Verkaufspreis abzüglich Gebühr) an die hinterlegten Auszahlungsdaten.`,
+			`Alle Details findest du in deinem Konto: ${publicUrl}/konto`,
+			"",
+			"Dein Vertragsmarkt-Team",
+		].join("\n"),
 	});
 }
 

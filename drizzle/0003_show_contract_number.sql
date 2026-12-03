@@ -1,0 +1,1 @@
+ALTER TABLE "contracts" ADD COLUMN "show_contract_number" boolean DEFAULT false NOT NULL;

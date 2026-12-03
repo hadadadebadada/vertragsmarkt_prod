@@ -1,5 +1,5 @@
-import { relations } from "drizzle-orm";
-import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const contractStatus = pgEnum("contract_status", ["draft", "active", "sold"]);
 export const saleStatus = pgEnum("sale_status", ["pending", "paid", "expired"]);
@@ -27,12 +27,26 @@ export const contracts = pgTable(
 		sellerId: uuid("seller_id")
 			.notNull()
 			.references(() => users.id, { onDelete: "cascade" }),
+		/** Kind of contract, see CATEGORIES in marketplace-shared */
+		category: text("category").notNull().default("mobilfunk"),
+		/** Provider (mobile network, gym, zoo, newspaper …) */
 		provider: text("provider").notNull(),
+		city: text("city"),
+		/** Keys of the uploaded images in the S3 bucket */
+		images: text("images").array().notNull().default(sql`'{}'::text[]`),
 		tariff: text("tariff").notNull(),
 		description: text("description").notNull().default(""),
 		/** What the seller currently pays the provider per month, in cents */
 		monthlyFee: integer("monthly_fee").notNull(),
+		/** Months left when the seller last saved the contract; the current value is derived from it, see `currentRemainingMonths` */
 		remainingMonths: integer("remaining_months").notNull(),
+		remainingMonthsSetAt: timestamp("remaining_months_set_at", { withTimezone: true }).notNull().defaultNow(),
+		/** Mobile number / contract number the buyer takes over; only shown to the buyer after the purchase */
+		contractNumber: text("contract_number"),
+		/** The seller chose to show the number to everyone, e.g. because it is a special number worth more */
+		showContractNumber: boolean("show_contract_number").notNull().default(false),
+		/** When the seller committed to transfer the contract to the buyer after a sale */
+		transferCommitmentAt: timestamp("transfer_commitment_at", { withTimezone: true }),
 		dataVolume: text("data_volume"),
 		/** Price the buyer pays for taking over the contract, in cents */
 		price: integer("price").notNull(),
@@ -45,7 +59,11 @@ export const contracts = pgTable(
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	},
-	(t) => [index("contracts_seller_idx").on(t.sellerId), index("contracts_status_idx").on(t.status)],
+	(t) => [
+		index("contracts_seller_idx").on(t.sellerId),
+		index("contracts_status_idx").on(t.status),
+		index("contracts_category_idx").on(t.category),
+	],
 );
 
 export const sales = pgTable("sales", {

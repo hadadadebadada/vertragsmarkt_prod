@@ -1,11 +1,19 @@
 import { publicUrl } from "@/env.mjs";
-import { PLATFORM_FEE_PERCENT, formatEuro, platformFee, sellerPayout } from "@/lib/marketplace-shared";
+import {
+	CATEGORIES,
+	CATEGORY_KEYS,
+	PLATFORM_FEE_PERCENT,
+	formatEuro,
+	platformFee,
+	sellerPayout,
+} from "@/lib/marketplace-shared";
+import { TransferNotice } from "@/ui/marketplace/transfer-notice";
 import { YnsLink } from "@/ui/yns-link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-	title: "Mobilfunkvertrag verkaufen · Vertragsmarkt",
-	description: `Stelle deinen Mobilfunkvertrag kostenlos ein. Nur bei Verkauf ${PLATFORM_FEE_PERCENT} % Gebühr.`,
+	title: "Vertrag verkaufen · Vertragsmarkt",
+	description: `Verkaufe Mobilfunk, Fitnessstudio, Zoo-Jahreskarte, Zeitungsabo und mehr. Einstellen ist kostenlos, nur bei Verkauf ${PLATFORM_FEE_PERCENT} % Gebühr.`,
 	alternates: { canonical: `${publicUrl}/verkaufen` },
 };
 
@@ -16,12 +24,12 @@ export default function SellPage() {
 		<main className="grid gap-10 pb-12 pt-4">
 			<section className="rounded bg-neutral-100 px-8 py-10 sm:px-16">
 				<h1 className="max-w-2xl text-balance text-3xl font-bold tracking-tight md:text-4xl">
-					Verkaufe deinen Mobilfunkvertrag selbst
+					Verkaufe deinen Vertrag selbst
 				</h1>
 				<p className="mt-4 max-w-xl text-pretty text-neutral-700">
-					Du legst den Preis fest und verwaltest dein Angebot selbst. Das Einstellen ist kostenlos. Erst wenn
-					dein Vertrag verkauft wird, behält Vertragsmarkt {PLATFORM_FEE_PERCENT}&nbsp;% vom Verkaufspreis
-					ein.
+					Ob Handyvertrag, Fitnessstudio, Zoo-Jahreskarte oder Zeitungsabo: Du legst den Preis fest und
+					verwaltest dein Angebot selbst. Das Einstellen ist kostenlos. Erst wenn dein Vertrag verkauft wird,
+					behält Vertragsmarkt {PLATFORM_FEE_PERCENT}&nbsp;% vom Verkaufspreis ein.
 				</p>
 				<div className="mt-6 flex flex-wrap gap-3">
 					<YnsLink
@@ -40,13 +48,34 @@ export default function SellPage() {
 			</section>
 
 			<section>
+				<h2 className="text-2xl font-bold">Was kannst du verkaufen?</h2>
+				<p className="mt-2 max-w-2xl text-neutral-700">
+					Jeden laufenden Vertrag, den der Anbieter auf eine andere Person übertragen darf.
+				</p>
+				<TransferNotice className="mt-4 max-w-2xl" />
+				<ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{CATEGORY_KEYS.map((key) => (
+						<li key={key}>
+							<YnsLink
+								href={`/konto/vertraege/neu?kategorie=${key}`}
+								className="block h-full rounded-lg border p-4 transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+							>
+								<p className="font-semibold">{CATEGORIES[key].label}</p>
+								<p className="mt-1 text-sm text-neutral-700">{CATEGORIES[key].examples}</p>
+							</YnsLink>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section>
 				<h2 className="text-2xl font-bold">So funktioniert’s</h2>
 				<ol className="mt-4 grid gap-4 md:grid-cols-4">
 					{[
 						["Konto erstellen", "Registriere dich kostenlos mit deiner E-Mail-Adresse."],
 						[
 							"Vertrag einstellen",
-							"Anbieter, Tarif, Restlaufzeit und deinen Wunschpreis eintragen – jederzeit änderbar.",
+							"Vertragsart, Anbieter, Restlaufzeit, Fotos und deinen Wunschpreis eintragen – jederzeit änderbar.",
 						],
 						[
 							"Auszahlung festlegen",
@@ -54,7 +83,7 @@ export default function SellPage() {
 						],
 						[
 							"Verkauft!",
-							`Der Käufer zahlt sicher an Vertragsmarkt. Wir überweisen dir den Preis abzüglich ${PLATFORM_FEE_PERCENT} % und ihr schließt die Vertragsübernahme beim Anbieter ab.`,
+							`Der Käufer zahlt sicher an Vertragsmarkt. Wir überweisen dir den Preis abzüglich ${PLATFORM_FEE_PERCENT} % und du schreibst den Vertrag auf den Käufer um.`,
 						],
 					].map(([title, text], i) => (
 						<li key={title} className="rounded-lg border p-4">

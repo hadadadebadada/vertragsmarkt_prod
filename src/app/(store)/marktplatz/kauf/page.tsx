@@ -47,9 +47,17 @@ export default async function PurchaseSuccessPage(props: { searchParams: Promise
 			<div className="mt-6 rounded-lg border p-4 text-sm">
 				<p className="font-semibold">So geht es weiter</p>
 				<ol className="mt-2 list-decimal space-y-1 pl-5">
-					<li>Der Verkäufer wurde informiert und sieht deine Kontaktdaten in seinem Konto.</li>
-					<li>Die Kontaktdaten des Verkäufers findest du unter „Meine Käufe“.</li>
-					<li>Füllt gemeinsam das Formular zur Vertragsübernahme deines Anbieters aus.</li>
+					<li>
+						Der Verkäufer wurde per E-Mail informiert und schreibt den Vertrag per offizieller
+						Vertragsübernahme auf dich um.
+					</li>
+					<li>
+						Die Rufnummer des Vertrags und die Kontaktdaten des Verkäufers findest du unter „Meine Käufe“.
+					</li>
+					<li>
+						Dort findest du auch den Link zur Vertragsübernahme bei deinem Anbieter und die Übernahmegebühr,
+						die dein Anbieter dir berechnet.
+					</li>
 				</ol>
 			</div>
 			<YnsLink

@@ -119,10 +119,14 @@ export const generateMetadata = async (props: {
 	params: Promise<{ slug: string }>;
 }): Promise<Metadata> => {
 	const params = await props.params;
+	// "Kaufen" is disabled, the Marktplatz replaces it
+	if (params.slug === "kaufen") {
+		redirect("/marktplatz");
+	}
 	const products = await fetchAllProducts(params.slug);
 	const uniqueProducts = deduplicateProducts(products);
 
-	if (uniqueProducts.length === 0 && params.slug !== "kaufen" && params.slug !== "verkaufen") {
+	if (uniqueProducts.length === 0 && params.slug !== "verkaufen") {
 		return notFound();
 	}
 	// Optionally log the deduplicated products.
@@ -145,13 +149,16 @@ export default async function CategoryPage(props: {
 	if (params.slug === "verkaufen") {
 		redirect("/verkaufen");
 	}
+	if (params.slug === "kaufen") {
+		redirect("/marktplatz");
+	}
 	const isBuy = params.slug === "kaufen";
 	const [products, marketContracts] = await Promise.all([
 		fetchAllProducts(params.slug),
 		// The marketplace section is optional here: if the database is unavailable (e.g. not
 		// configured yet), still show the shop products instead of failing the whole page.
 		isBuy
-			? listMarketContracts(12).catch((error: unknown) => {
+			? listMarketContracts({ limit: 12 }).catch((error: unknown) => {
 					console.error("Marketplace contracts unavailable:", error);
 					return [];
 				})

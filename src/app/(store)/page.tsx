@@ -32,7 +32,7 @@ export default async function Home() {
 										transition-colors hover:bg-neutral-900/90 
 										focus:outline-none focus:ring-1 focus:ring-neutral-950"
 								//href={t("hero.link")}
-								href="/category/kaufen"
+								href="/marktplatz"
 							>
 								{t("hero.action")}
 							</YnsLink>
@@ -67,13 +67,15 @@ export default async function Home() {
 
 			<ProductList products={products} />
 
-			<section className="w-full py-8">
-				<div className="grid gap-8 lg:grid-cols-2">
-					{StoreConfig.categories.map(({ slug, image: src }) => (
-						<CategoryBox key={slug} categorySlug={slug} src={src} />
-					))}
-				</div>
-			</section>
+			{StoreConfig.categories.length > 0 && (
+				<section className="w-full py-8">
+					<div className="grid gap-8 lg:grid-cols-2">
+						{StoreConfig.categories.map(({ slug, image: src }) => (
+							<CategoryBox key={slug} categorySlug={slug} src={src} />
+						))}
+					</div>
+				</section>
+			)}
 		</main>
 	);
 }

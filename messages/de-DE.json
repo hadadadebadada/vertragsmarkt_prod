@@ -1,6 +1,6 @@
 {
 	"Global.metadata.title": "Vertragsmarkt",
-	"Global.metadata.description": "Der Handelsplatz für Mobilfunkverträge: einfach, schnell, leistungsstark.",
+	"Global.metadata.description": "Der Handelsplatz für laufende Verträge: Mobilfunk, Fitness, Freizeit, Zeitung und mehr.",
 	"Global.notFound.title": "Nicht gefunden",
 	"Global.notFound.description": "Die gesuchte Seite existiert nicht.",
 	"Global.notFound.goBackLink": "Zur Startseite",
@@ -30,7 +30,7 @@
 	"Global.deliveryEstimates.month": "{count, plural, =1 {# Monat} other {# Monate}}",
 	"Global.deliveryEstimates.week": "{count, plural, =1 {# Woche} other {# Wochen}}",
 	"Global.actions.shopNow": "Jetzt einkaufen",
-	"/.hero.title": "Kaufe und verkaufe Mobilverträge aller Art",
+	"/.hero.title": "Kaufe und verkaufe Verträge aller Art",
 	"/.hero.description": "Möchtest du einen deiner Verträge verkaufen oder einen laufenden Vertrag vergünstigt kaufen?",
 	"/.hero.action": "Jetzt einkaufen",
 	"/.hero.sell": "Jetzt verkaufen",
