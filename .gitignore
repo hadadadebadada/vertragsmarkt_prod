@@ -39,3 +39,7 @@ next-env.d.ts
 .prototools
 
 .zed
+
+# Google OAuth client secret
+google-client-secret*.json
+client_secret*.json

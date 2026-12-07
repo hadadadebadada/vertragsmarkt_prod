@@ -36,6 +36,20 @@
 			"when": 1796299701388,
 			"tag": "0004_more_contract_categories_and_images",
 			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1796661136816,
+			"tag": "0005_mean_strong_guy",
+			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1796661657678,
+			"tag": "0006_mixed_iron_man",
+			"breakpoints": true
 		}
 	]
 }

@@ -1,4 +1,5 @@
 import { getCurrentUser, safeNext } from "@/lib/current-user";
+import { googleCredentials } from "@/lib/google-auth";
 import { AuthShell, RegisterForm } from "@/ui/login-form";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -12,7 +13,7 @@ export default async function RegisterPage(props: { searchParams: Promise<{ next
 	}
 	return (
 		<AuthShell>
-			<RegisterForm next={next ? safeNext(next) : undefined} />
+			<RegisterForm next={next ? safeNext(next) : undefined} google={!!googleCredentials()} />
 		</AuthShell>
 	);
 }

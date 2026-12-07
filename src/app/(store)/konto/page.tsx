@@ -59,7 +59,7 @@ export default async function AccountPage(props: {
 			{list.length === 0 ? (
 				<div className="mt-8 rounded-lg border border-dashed p-8 text-center">
 					<p className="font-medium">Du hast noch keine Verträge eingestellt.</p>
-					<p className="mt-1 text-sm text-neutral-600">
+					<p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
 						Kostenlos einstellen – wir berechnen nur 5&nbsp;% Gebühr, wenn dein Vertrag verkauft wird.
 					</p>
 				</div>
@@ -72,11 +72,11 @@ export default async function AccountPage(props: {
 							<li key={c.id} className="rounded-lg border p-4">
 								<div className="flex flex-wrap items-start justify-between gap-3">
 									<div>
-										<p className="text-sm text-neutral-500">
+										<p className="text-sm text-neutral-500 dark:text-neutral-400">
 											{categoryOf(c.category).label} · {c.provider}
 										</p>
 										<p className="font-semibold">{c.tariff}</p>
-										<p className="mt-1 text-sm text-neutral-700 tabular-nums">
+										<p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300 tabular-nums">
 											{formatEuro(c.price)} · du erhältst {formatEuro(sellerPayout(c.price))} ·{" "}
 											{currentRemainingMonths(c)} Monate Restlaufzeit
 										</p>
@@ -87,7 +87,7 @@ export default async function AccountPage(props: {
 								</div>
 
 								{c.status === "sold" && c.buyer && (
-									<div className="mt-3 grid gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+									<div className="mt-3 grid gap-2 rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950 p-3 text-sm text-amber-950 dark:text-amber-100">
 										<p className="font-semibold">
 											Verkauft{c.soldAt && ` am ${c.soldAt.toLocaleDateString("de-DE")}`} – bitte schreibe den
 											Vertrag jetzt auf den Käufer um
@@ -170,9 +170,11 @@ const Notice = ({
 		className={
 			"mt-4 rounded-md border p-3 text-sm " +
 			{
-				success: "border-green-200 bg-green-50 text-green-900",
-				warning: "border-amber-200 bg-amber-50 text-amber-950",
-				error: "border-red-200 bg-red-50 text-red-900",
+				success:
+					"border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950 text-green-900 dark:text-green-100",
+				warning:
+					"border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950 text-amber-950 dark:text-amber-100",
+				error: "border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 text-red-900 dark:text-red-100",
 			}[tone]
 		}
 	>

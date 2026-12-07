@@ -115,7 +115,7 @@ export function CommerceGPT() {
 				</div>
 			</div>
 			<div
-				className={`z-[100] overflow-clip fixed top-0 left-0 right-0 bg-neutral-50 transition-all duration-300 ease-in-out shadow-lg ${
+				className={`z-[100] overflow-clip fixed top-0 left-0 right-0 bg-neutral-50 dark:bg-neutral-900 transition-all duration-300 ease-in-out shadow-lg ${
 					isOpen ? "h-2/3" : "h-0"
 				}`}
 			>
@@ -134,7 +134,7 @@ export function CommerceGPT() {
 									<div className="flex flex-wrap justify-center gap-2 w-full">
 										<Button
 											variant="outline"
-											className="text-lg text-neutral-500"
+											className="text-lg text-neutral-500 dark:text-neutral-400"
 											size="lg"
 											onClick={() => append({ role: "user", content: "Show me some bags" })}
 										>
@@ -142,7 +142,7 @@ export function CommerceGPT() {
 										</Button>
 										<Button
 											variant="outline"
-											className="text-lg text-neutral-500"
+											className="text-lg text-neutral-500 dark:text-neutral-400"
 											size="lg"
 											onClick={() => append({ role: "user", content: "Show me cool sunglasses" })}
 										>
@@ -154,7 +154,7 @@ export function CommerceGPT() {
 							{messages.map((m) => (
 								<div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
 									<div
-										className={`text-lg rounded px-2 py-1 max-w-[80%] ${m.role === "user" ? "bg-gradient-to-l from-orange-500 via-red-400 to-red-500 text-white" : (m.toolInvocations || []).length > 0 ? "bg-transparent" : "bg-neutral-100"}`}
+										className={`text-lg rounded px-2 py-1 max-w-[80%] ${m.role === "user" ? "bg-gradient-to-l from-orange-500 via-red-400 to-red-500 text-white" : (m.toolInvocations || []).length > 0 ? "bg-transparent" : "bg-neutral-100 dark:bg-neutral-800"}`}
 									>
 										{m.content}
 										{m.toolInvocations?.map((ti) => {
@@ -172,7 +172,7 @@ export function CommerceGPT() {
 																			<div className="flex flex-wrap justify-center gap-2 w-full">
 																				<Button
 																					variant="outline"
-																					className="text-lg text-neutral-500"
+																					className="text-lg text-neutral-500 dark:text-neutral-400"
 																					size="lg"
 																					onClick={() =>
 																						append({
@@ -188,7 +188,7 @@ export function CommerceGPT() {
 																	);
 																default:
 																	return (
-																		<div className="text-lg rounded px-2 py-1 bg-neutral-100">
+																		<div className="text-lg rounded px-2 py-1 bg-neutral-100 dark:bg-neutral-800">
 																			{ti.result}
 																		</div>
 																	);

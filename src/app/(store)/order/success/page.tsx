@@ -63,7 +63,7 @@ export default async function OrderDetailsPage(props: {
 				{order.lines.map((line) => (
 					<li key={line.product.id} className="py-8">
 						<article className="grid grid-cols-[auto,1fr] grid-rows-[repeat(auto,3)] justify-start gap-x-4 sm:gap-x-8">
-							<h3 className="row-start-1 font-semibold leading-none text-neutral-700">
+							<h3 className="row-start-1 font-semibold leading-none text-neutral-700 dark:text-neutral-300">
 								{formatProductName(line.product.name, line.product.metadata.variant)}
 							</h3>
 							{line.product.images.map((image) => (
@@ -115,7 +115,7 @@ export default async function OrderDetailsPage(props: {
 				{order.shippingRate?.fixed_amount && (
 					<li className="py-8">
 						<article className="grid grid-cols-[auto,1fr] grid-rows-[repeat(auto,3)] justify-start gap-x-4 sm:gap-x-8">
-							<h3 className="row-start-1 font-semibold leading-none text-neutral-700">
+							<h3 className="row-start-1 font-semibold leading-none text-neutral-700 dark:text-neutral-300">
 								{order.shippingRate.display_name}
 							</h3>
 							<div className="col-start-1 row-span-3 row-start-1 mt-0.5 w-16 sm:mt-0 sm:w-32" />
@@ -142,7 +142,9 @@ export default async function OrderDetailsPage(props: {
 				<h2 className="sr-only">{t("detailsTitle")}</h2>
 				{isDigital(order.lines) && (
 					<div className="mb-8">
-						<h3 className="font-semibold leading-none text-neutral-700">Digital Asset</h3>
+						<h3 className="font-semibold leading-none text-neutral-700 dark:text-neutral-300">
+							Digital Asset
+						</h3>
 						<ul className="mt-3">
 							{order.lines
 								.filter((line) => line.product.metadata.digitalAsset)
@@ -167,7 +169,9 @@ export default async function OrderDetailsPage(props: {
 				<div className="grid gap-8 sm:grid-cols-2">
 					{!isDigital(order.lines) && order.order.shipping?.address && (
 						<div>
-							<h3 className="font-semibold leading-none text-neutral-700">{t("shippingAddress")}</h3>
+							<h3 className="font-semibold leading-none text-neutral-700 dark:text-neutral-300">
+								{t("shippingAddress")}
+							</h3>
 							<p className="mt-3 text-sm">
 								{[
 									order.order.shipping.name,
@@ -194,7 +198,9 @@ export default async function OrderDetailsPage(props: {
 
 					{order.order.payment_method?.billing_details.address && (
 						<div>
-							<h3 className="font-semibold leading-none text-neutral-700">{t("billingAddress")}</h3>
+							<h3 className="font-semibold leading-none text-neutral-700 dark:text-neutral-300">
+								{t("billingAddress")}
+							</h3>
 							<p className="mt-3 text-sm">
 								{[
 									order.order.payment_method.billing_details.name,
@@ -222,7 +228,9 @@ export default async function OrderDetailsPage(props: {
 
 					{order.order.payment_method?.type === "card" && order.order.payment_method.card && (
 						<div className="border-t pt-8 sm:col-span-2">
-							<h3 className="font-semibold leading-none text-neutral-700">{t("paymentMethod")}</h3>
+							<h3 className="font-semibold leading-none text-neutral-700 dark:text-neutral-300">
+								{t("paymentMethod")}
+							</h3>
 							<p className="mt-3 text-sm">
 								{order.order.payment_method.card.brand &&
 									order.order.payment_method.card.brand in paymentMethods && (
@@ -246,7 +254,9 @@ export default async function OrderDetailsPage(props: {
 					)}
 
 					<div className="col-span-2 grid grid-cols-2 gap-8 border-t pt-8">
-						<h3 className="font-semibold leading-none text-neutral-700">{t("total")}</h3>
+						<h3 className="font-semibold leading-none text-neutral-700 dark:text-neutral-300">
+							{t("total")}
+						</h3>
 						<p>
 							{formatMoney({
 								amount: order.order.amount_received,

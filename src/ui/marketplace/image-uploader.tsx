@@ -85,13 +85,16 @@ export function ImageUploader({
 			{(keys.length > 0 || uploading > 0) && (
 				<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{keys.map((key, index) => (
-						<li key={key} className="relative overflow-hidden rounded-lg border bg-neutral-50">
+						<li
+							key={key}
+							className="relative overflow-hidden rounded-lg border bg-neutral-50 dark:bg-neutral-900"
+						>
 							<img src={`/api/bilder/${key}`} alt="" className="aspect-[4/3] w-full object-cover" />
 							<button
 								type="button"
 								aria-label="Bild entfernen"
 								onClick={() => setKeys((current) => current.filter((k) => k !== key))}
-								className="absolute right-1 top-1 rounded-full bg-white/90 p-1 shadow hover:bg-white"
+								className="absolute right-1 top-1 rounded-full bg-white/90 dark:bg-background/90 p-1 shadow hover:bg-white dark:hover:bg-neutral-800"
 							>
 								<XIcon className="h-4 w-4" aria-hidden />
 							</button>
@@ -103,7 +106,7 @@ export function ImageUploader({
 								<button
 									type="button"
 									onClick={() => setKeys((current) => [key, ...current.filter((k) => k !== key)])}
-									className="absolute bottom-1 left-1 rounded bg-white/90 px-2 py-0.5 text-xs shadow hover:bg-white"
+									className="absolute bottom-1 left-1 rounded bg-white/90 dark:bg-background/90 px-2 py-0.5 text-xs shadow hover:bg-white dark:hover:bg-neutral-800"
 								>
 									Als Titelbild
 								</button>
@@ -113,9 +116,12 @@ export function ImageUploader({
 					{Array.from({ length: uploading }, (_, i) => (
 						<li
 							key={`pending-${i}`}
-							className="flex aspect-[4/3] items-center justify-center rounded-lg border bg-neutral-50"
+							className="flex aspect-[4/3] items-center justify-center rounded-lg border bg-neutral-50 dark:bg-neutral-900"
 						>
-							<Loader2Icon className="h-5 w-5 animate-spin text-neutral-500" aria-label="Wird hochgeladen" />
+							<Loader2Icon
+								className="h-5 w-5 animate-spin text-neutral-500 dark:text-neutral-400"
+								aria-label="Wird hochgeladen"
+							/>
 						</li>
 					))}
 				</ul>
@@ -140,7 +146,7 @@ export function ImageUploader({
 					<ImagePlusIcon className="mr-2 h-4 w-4" aria-hidden />
 					Bilder hinzufügen
 				</Button>
-				<span className="text-sm text-neutral-600">
+				<span className="text-sm text-neutral-600 dark:text-neutral-400">
 					{keys.length} / {MAX_IMAGES} · JPG, PNG oder WebP
 				</span>
 			</div>

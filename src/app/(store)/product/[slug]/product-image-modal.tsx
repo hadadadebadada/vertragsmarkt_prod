@@ -82,11 +82,11 @@ export function ProductImageModal({ images }: ImageModalProps) {
 	};
 
 	return (
-		<div className="fixed inset-0 bg-neutral-100 z-50 flex flex-col animate-in fade-in">
+		<div className="fixed inset-0 bg-neutral-100 dark:bg-neutral-800 z-50 flex flex-col animate-in fade-in">
 			<button
 				type="button"
 				onClick={() => onDismiss()}
-				className="ml-auto text-neutral-500 hover:text-neutral-700 p-2"
+				className="ml-auto text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300 p-2"
 			>
 				<XIcon className="w-6 h-6" />
 			</button>
@@ -101,7 +101,7 @@ export function ProductImageModal({ images }: ImageModalProps) {
 					onClick={() => {
 						handlePrevious();
 					}}
-					className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 hover:bg-gray-100 transition-colors"
+					className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-background/90 rounded-full p-2 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
 				>
 					<ChevronLeftIcon className="w-6 h-6" />
 				</button>
@@ -110,7 +110,7 @@ export function ProductImageModal({ images }: ImageModalProps) {
 					onClick={() => {
 						handleNext();
 					}}
-					className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 rounded-full p-2 hover:bg-gray-100 transition-colors"
+					className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-background/90 rounded-full p-2 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
 				>
 					<ChevronRightIcon className="w-6 h-6" />
 				</button>
@@ -122,7 +122,7 @@ export function ProductImageModal({ images }: ImageModalProps) {
 						<YnsLink
 							className={cn(
 								"border-transparent border rounded-lg overflow-hidden",
-								src === image && "border-black",
+								src === image && "border-black dark:border-neutral-300",
 							)}
 							onClick={(e) => {
 								e.preventDefault();

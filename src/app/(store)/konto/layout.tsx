@@ -15,7 +15,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
 			<aside className="grid content-start gap-4">
 				<div>
 					<p className="font-semibold">{user.name}</p>
-					<p className="truncate text-sm text-neutral-500">{user.email}</p>
+					<p className="truncate text-sm text-neutral-500 dark:text-neutral-400">{user.email}</p>
 				</div>
 				<nav>
 					<ul className="flex flex-wrap gap-1 md:flex-col">
@@ -33,7 +33,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
 							<form action={logoutAction}>
 								<button
 									type="submit"
-									className="inline-flex rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 hover:bg-accent"
+									className="inline-flex rounded-md px-3 py-1.5 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:bg-accent"
 								>
 									Abmelden
 								</button>

@@ -144,7 +144,7 @@
 // 										{idx === 0 && !product.metadata.preview ? (
 // 											<MainProductImage
 // 												key={image}
-// 												className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+// 												className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 // 												src={image}
 // 												loading="eager"
 // 												priority
@@ -153,7 +153,7 @@
 // 										) : (
 // 											<Image
 // 												key={image}
-// 												className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+// 												className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 // 												src={image}
 // 												width={700 / 3}
 // 												height={700 / 3}
@@ -193,8 +193,8 @@
 // 														prefetch={true}
 // 														href={`/product/${variant.metadata.slug}?variant=${variant.metadata.variant}`}
 // 														className={cn(
-// 															"flex cursor-pointer items-center justify-center gap-2 rounded-md border p-2 transition-colors hover:bg-neutral-100",
-// 															isSelected && "border-black bg-neutral-50 font-medium",
+// 															"flex cursor-pointer items-center justify-center gap-2 rounded-md border p-2 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800",
+// 															isSelected && "border-black dark:border-neutral-300 bg-neutral-50 dark:bg-neutral-900 font-medium",
 // 														)}
 // 														aria-selected={isSelected}
 // 													>
@@ -247,7 +247,7 @@
 // 								<YnsLink href={`${publicUrl}${product.link}`} className="block" prefetch={false}>
 // 									<Image
 // 										className={
-// 											"w-full rounded-lg bg-neutral-100 object-cover object-center group-hover:opacity-80 transition-opacity"
+// 											"w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center group-hover:opacity-80 transition-opacity"
 // 										}
 // 										src={trieveMetadata.image_url}
 // 										width={300}
@@ -562,7 +562,7 @@ export default async function SingleProductPage(props: {
 										{idx === 0 && !product.metadata.preview ? (
 											<MainProductImage
 												key={image}
-												className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+												className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 												src={image}
 												loading="eager"
 												priority
@@ -571,7 +571,7 @@ export default async function SingleProductPage(props: {
 										) : (
 											<Image
 												key={image}
-												className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+												className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 												src={image}
 												width={700 / 3}
 												height={700 / 3}
@@ -611,8 +611,9 @@ export default async function SingleProductPage(props: {
 														prefetch={true}
 														href={`/product/${variant.metadata.slug}?variant=${variant.metadata.variant}`}
 														className={cn(
-															"flex cursor-pointer items-center justify-center gap-2 rounded-md border p-2 transition-colors hover:bg-neutral-100",
-															isSelected && "border-black bg-neutral-50 font-medium",
+															"flex cursor-pointer items-center justify-center gap-2 rounded-md border p-2 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800",
+															isSelected &&
+																"border-black dark:border-neutral-300 bg-neutral-50 dark:bg-neutral-900 font-medium",
 														)}
 														aria-selected={isSelected}
 													>
@@ -673,7 +674,7 @@ async function SimilarProducts({ id }: { id: string }) {
 							{trieveMetadata.image_url && (
 								<YnsLink href={`${publicUrl}${product.link}`} className="block" prefetch={false}>
 									<Image
-										className="w-full rounded-lg bg-neutral-100 object-cover object-center group-hover:opacity-80 transition-opacity"
+										className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center group-hover:opacity-80 transition-opacity"
 										src={trieveMetadata.image_url}
 										width={300}
 										height={300}

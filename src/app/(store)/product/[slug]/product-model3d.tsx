@@ -16,7 +16,7 @@ export const ProductModel3D = async ({
 				fallback={
 					imageSrc && (
 						<MainProductImage
-							className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+							className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 							src={imageSrc}
 							loading="eager"
 							priority
@@ -28,7 +28,7 @@ export const ProductModel3D = async ({
 				<Spline className="w-full object-cover object-center aspect-square" scene={model3d}>
 					{imageSrc && (
 						<MainProductImage
-							className="w-full rounded-lg bg-neutral-100 object-cover object-center transition-opacity"
+							className="w-full rounded-lg bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity"
 							src={imageSrc}
 							loading="eager"
 							priority

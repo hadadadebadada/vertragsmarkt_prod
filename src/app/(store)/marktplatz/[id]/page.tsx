@@ -54,10 +54,13 @@ export default async function MarketContractPage(props: {
 	return (
 		<article className="grid gap-8 pb-12 pt-4 lg:grid-cols-12">
 			<div className="lg:col-span-7">
-				<YnsLink href="/marktplatz" className="text-sm text-neutral-500 hover:underline">
+				<YnsLink
+					href="/marktplatz"
+					className="text-sm text-neutral-500 dark:text-neutral-400 hover:underline"
+				>
 					← Marktplatz
 				</YnsLink>
-				<p className="mt-4 text-sm font-medium text-neutral-500">
+				<p className="mt-4 text-sm font-medium text-neutral-500 dark:text-neutral-400">
 					{category.label} · {contract.provider}
 				</p>
 				<h1 className="text-3xl font-bold leading-tight tracking-tight">{contract.tariff}</h1>
@@ -123,7 +126,7 @@ export default async function MarketContractPage(props: {
 					<dd>{contract.seller.name}</dd>
 				</dl>
 
-				<section className="mt-8 rounded-lg bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-800">
+				<section className="mt-8 rounded-lg bg-neutral-50 dark:bg-neutral-900 p-4 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
 					<h2 className="mb-2 text-base font-semibold">So läuft die Übernahme ab</h2>
 					<p>
 						{isMobile ? (
@@ -181,7 +184,7 @@ export default async function MarketContractPage(props: {
 				)}
 			</div>
 
-			<aside className="grid content-start gap-4 rounded-2xl border bg-white p-6 shadow-md lg:col-span-5">
+			<aside className="grid content-start gap-4 rounded-2xl border bg-white dark:bg-background p-6 shadow-md lg:col-span-5">
 				<h2 className="text-lg font-bold">
 					Dein Angebot
 					<InfoDot label="Was zahle ich wann und an wen?">
@@ -195,20 +198,23 @@ export default async function MarketContractPage(props: {
 						<span>{isMobile ? "Tarif monatlich:" : "Kosten monatlich:"}</span>
 						<span>{formatEuro(contract.monthlyFee)}</span>
 					</p>
-					<p>
-						(Restlaufzeit {remaining} {remaining === 1 ? "Monat" : "Monate"}):
+					<p className="flex justify-between gap-4">
+						<span>Restlaufzeit:</span>
+						<span>
+							× {remaining} {remaining === 1 ? "Monat" : "Monate"}
+						</span>
 					</p>
 				</div>
 
-				<p className="flex items-baseline justify-between gap-4 border-y py-3 tabular-nums">
-					<span className="font-bold">
-						monatlich gesamt:
+				<p className="flex items-baseline justify-between gap-4 border-y py-3 text-sm tabular-nums">
+					<span>
+						gesamt über {remaining} {remaining === 1 ? "Monat" : "Monate"}:
 						<InfoDot label="Gesamtkosten der Grundgebühr">
-							Bis zum Laufzeitende zahlst du {remaining} × {formatEuro(contract.monthlyFee)} ={" "}
-							{formatEuro(costs.overTerm)} Grundgebühr an {contract.provider}.
+							{remaining} × {formatEuro(contract.monthlyFee)} = {formatEuro(costs.overTerm)}, zahlbar
+							monatlich an {contract.provider}.
 						</InfoDot>
 					</span>
-					<span className="text-lg font-bold">{formatEuro(contract.monthlyFee)}</span>
+					<span>{formatEuro(costs.overTerm)}</span>
 				</p>
 
 				<div className="grid gap-1 text-sm tabular-nums">
@@ -236,26 +242,28 @@ export default async function MarketContractPage(props: {
 				</p>
 
 				{abgebrochen && contract.status === "active" && (
-					<p className="text-sm text-neutral-600">
+					<p className="text-sm text-neutral-600 dark:text-neutral-400">
 						Die Zahlung wurde abgebrochen. Du kannst es jederzeit erneut versuchen.
 					</p>
 				)}
 
 				{expired ? (
-					<p className="rounded-md bg-neutral-100 p-3 font-medium">
+					<p className="rounded-md bg-neutral-100 dark:bg-neutral-800 p-3 font-medium">
 						Die Laufzeit dieses Vertrags ist abgelaufen.
 					</p>
 				) : contract.status === "sold" ? (
-					<p className="rounded-md bg-neutral-100 p-3 font-medium">Dieser Vertrag wurde bereits verkauft.</p>
+					<p className="rounded-md bg-neutral-100 dark:bg-neutral-800 p-3 font-medium">
+						Dieser Vertrag wurde bereits verkauft.
+					</p>
 				) : isOwner ? (
-					<p className="rounded-md bg-neutral-100 p-3 text-sm">
+					<p className="rounded-md bg-neutral-100 dark:bg-neutral-800 p-3 text-sm">
 						Das ist dein eigener Vertrag.{" "}
 						<YnsLink href="/konto" className="underline">
 							In „Meine Verträge“ verwalten
 						</YnsLink>
 					</p>
 				) : reserved && !abgebrochen ? (
-					<p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">
+					<p className="rounded-md bg-amber-50 dark:bg-amber-950 p-3 text-sm text-amber-950 dark:text-amber-100">
 						Gerade kauft jemand anderes diesen Vertrag. Schau in 30 Minuten noch einmal vorbei.
 					</p>
 				) : session?.user.role === "user" ? (
@@ -263,13 +271,13 @@ export default async function MarketContractPage(props: {
 				) : (
 					<YnsLink
 						href={`/login?next=${encodeURIComponent(`/marktplatz/${contract.id}`)}`}
-						className="inline-flex h-11 w-full items-center justify-center rounded-md bg-neutral-900 px-6 text-lg font-bold text-white"
+						className="inline-flex h-11 w-full items-center justify-center rounded-md bg-neutral-900 dark:bg-neutral-100 px-6 text-lg font-bold text-white dark:text-neutral-900"
 					>
 						Anmelden & kaufen
 					</YnsLink>
 				)}
 
-				<ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-600">
+				<ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-600 dark:text-neutral-400">
 					<li>Du bezahlst den Kaufpreis sicher über Stripe an Vertragsmarkt.</li>
 					<li>Danach erhältst du die Rufnummer des Vertrags und die Kontaktdaten des Verkäufers.</li>
 					<li>

@@ -96,7 +96,9 @@ export function ContractForm({
 						<label
 							key={key}
 							className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors ${
-								category === key ? "border-neutral-900 bg-neutral-900 text-white" : "hover:border-neutral-400"
+								category === key
+									? "border-neutral-900 dark:border-neutral-100 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900"
+									: "hover:border-neutral-400"
 							}`}
 						>
 							<input
@@ -111,7 +113,7 @@ export function ContractForm({
 						</label>
 					))}
 				</div>
-				<p className="text-sm text-neutral-600">{config.examples}</p>
+				<p className="text-sm text-neutral-600 dark:text-neutral-400">{config.examples}</p>
 				<FieldError errors={errors.category} />
 			</fieldset>
 
@@ -186,7 +188,7 @@ export function ContractForm({
 						defaultValue={values.monthlyFee}
 					/>
 					{!isMobile && (
-						<p className="text-xs text-neutral-600">
+						<p className="text-xs text-neutral-600 dark:text-neutral-400">
 							Bei Jahres- oder Quartalsbeiträgen rechne den Betrag auf einen Monat um.
 						</p>
 					)}
@@ -234,7 +236,7 @@ export function ContractForm({
 						defaultValue={values.contractNumber}
 					/>
 					{!isMobile && (
-						<p className="text-xs text-neutral-600">
+						<p className="text-xs text-neutral-600 dark:text-neutral-400">
 							Wir zeigen sie nicht öffentlich. Der Käufer sieht sie erst nach dem Kauf.
 						</p>
 					)}
@@ -287,7 +289,7 @@ export function ContractForm({
 
 			<fieldset className="grid gap-3 rounded-lg border p-4">
 				<legend className="px-1 font-medium">Bilder (optional)</legend>
-				<p className="text-sm text-neutral-600">
+				<p className="text-sm text-neutral-600 dark:text-neutral-400">
 					{isMobile
 						? "z. B. ein Foto der SIM-Karte oder ein Screenshot der Vertragsübersicht (ohne persönliche Daten)."
 						: "z. B. die Mitgliedskarte, das Gelände oder die Vertragsübersicht (ohne persönliche Daten)."}{" "}
@@ -313,7 +315,7 @@ export function ContractForm({
 					/>
 					<FieldError errors={errors.price} />
 				</div>
-				<p className="text-sm text-neutral-600">
+				<p className="text-sm text-neutral-600 dark:text-neutral-400">
 					Das Einstellen ist kostenlos. Nur wenn dein Vertrag verkauft wird, behält Vertragsmarkt{" "}
 					{PLATFORM_FEE_PERCENT}&nbsp;% vom Verkaufspreis ein.
 				</p>
@@ -332,11 +334,11 @@ export function ContractForm({
 			<fieldset className="grid gap-3 rounded-lg border p-4">
 				<legend className="px-1 font-medium">Übertragung nach dem Verkauf</legend>
 				{isMobile && !provider ? (
-					<p className="text-sm text-neutral-600">
+					<p className="text-sm text-neutral-600 dark:text-neutral-400">
 						Wähle einen Anbieter, dann zeigen wir dir, wie die Vertragsübernahme abläuft.
 					</p>
 				) : (
-					<div className="grid gap-1 text-sm text-neutral-700">
+					<div className="grid gap-1 text-sm text-neutral-700 dark:text-neutral-300">
 						<p>
 							Nach dem Verkauf schreibst du den Vertrag auf den Käufer um
 							{provider ? ` (Vertragsübernahme bei ${provider})` : ""}. Wir informieren dich per E-Mail,
@@ -391,9 +393,11 @@ export function ContractForm({
 					Als Entwurf speichern
 				</Button>
 			</div>
-			{uploading && <p className="-mt-3 text-sm text-neutral-600">Bilder werden hochgeladen …</p>}
+			{uploading && (
+				<p className="-mt-3 text-sm text-neutral-600 dark:text-neutral-400">Bilder werden hochgeladen …</p>
+			)}
 			{!payoutsEnabled && (
-				<p className="-mt-3 text-sm text-neutral-600">
+				<p className="-mt-3 text-sm text-neutral-600 dark:text-neutral-400">
 					Bevor dein Vertrag online geht, sagst du uns einmalig, wohin wir dir den Verkaufserlös überweisen
 					sollen (IBAN oder PayPal).
 				</p>

@@ -27,21 +27,21 @@ export async function CartModalPage() {
 		<CartAsideContainer>
 			<div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
 				<div className="flex items-center justify-between">
-					<h2 className="text-lg font-semibold text-neutral-700">{t("title")}</h2>
+					<h2 className="text-lg font-semibold text-neutral-700 dark:text-neutral-300">{t("title")}</h2>
 					<YnsLink replace href="/cart" className="text-sm text-muted-foreground underline">
 						{t("openFullView")}
 					</YnsLink>
 				</div>
 
 				<div className="mt-8">
-					<ul role="list" className="-my-6 divide-y divide-neutral-200">
+					<ul role="list" className="-my-6 divide-y divide-neutral-200 dark:divide-neutral-800">
 						{cart.lines.map((line) => (
 							<li
 								key={line.product.id}
 								className="grid grid-cols-[4rem,1fr,max-content] grid-rows-[auto,auto] gap-x-4 gap-y-2 py-6"
 							>
 								{line.product.images[0] ? (
-									<div className="col-span-1 row-span-2 bg-neutral-100">
+									<div className="col-span-1 row-span-2 bg-neutral-100 dark:bg-neutral-800">
 										<Image
 											className="aspect-square rounded-md object-cover"
 											src={line.product.images[0]}
@@ -73,10 +73,10 @@ export async function CartModalPage() {
 				</div>
 			</div>
 
-			<div className="border-t border-neutral-200 px-4 py-6 sm:px-6">
+			<div className="border-t border-neutral-200 dark:border-neutral-800 px-4 py-6 sm:px-6">
 				<div
 					id="cart-overlay-description"
-					className="flex justify-between text-base font-medium text-neutral-900"
+					className="flex justify-between text-base font-medium text-neutral-900 dark:text-neutral-100"
 				>
 					<p>{t("total")}</p>
 					<p>
@@ -87,7 +87,7 @@ export async function CartModalPage() {
 						})}
 					</p>
 				</div>
-				<p className="mt-0.5 text-sm text-neutral-500">{t("shippingAndTaxesInfo")}</p>
+				<p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{t("shippingAndTaxesInfo")}</p>
 				<Button asChild={true} size={"lg"} className="mt-6 w-full rounded-full text-lg">
 					<YnsLink href="/cart">{t("goToPaymentButton")}</YnsLink>
 				</Button>

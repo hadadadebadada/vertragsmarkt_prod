@@ -7,3 +7,5 @@ README.md
 !.next/static
 !.next/standalone
 .git
+google-client-secret*.json
+client_secret*.json

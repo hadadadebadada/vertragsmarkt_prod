@@ -27,7 +27,9 @@ export function MarketFilter({ query }: { query: MarketQuery }) {
 	const active = !!(query.category || query.q || query.maxPrice !== undefined);
 	const pill = (selected: boolean) =>
 		`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-			selected ? "border-neutral-900 bg-neutral-900 text-white" : "hover:border-neutral-400"
+			selected
+				? "border-neutral-900 dark:border-neutral-100 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900"
+				: "hover:border-neutral-400"
 		}`;
 
 	return (

@@ -13,7 +13,7 @@ export default async function AdminPayoutsPage() {
 	return (
 		<section className="py-10">
 			<h1 className="text-2xl font-bold">Offene Auszahlungen</h1>
-			<p className="mt-2 text-sm text-neutral-600">
+			<p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
 				Der Käufer hat Vertragsmarkt bezahlt. Überweise dem Verkäufer seinen Anteil und markiere die
 				Auszahlung danach als erledigt. Offen: {pending.length} · {formatEuro(total)}
 			</p>
@@ -29,12 +29,12 @@ export default async function AdminPayoutsPage() {
 							<li key={sale.id} className="rounded-lg border p-4">
 								<div className="flex flex-wrap items-start justify-between gap-3">
 									<div>
-										<p className="text-sm text-neutral-500">
+										<p className="text-sm text-neutral-500 dark:text-neutral-400">
 											{sale.contract.provider} {sale.contract.tariff} · bezahlt am{" "}
 											{sale.paidAt?.toLocaleDateString("de-DE")}
 										</p>
 										<p className="mt-1 text-lg font-semibold tabular-nums">{formatEuro(amount)}</p>
-										<p className="text-sm text-neutral-600 tabular-nums">
+										<p className="text-sm text-neutral-600 dark:text-neutral-400 tabular-nums">
 											Preis {formatEuro(sale.amount)} − Gebühr {formatEuro(sale.fee)}
 										</p>
 									</div>
@@ -45,30 +45,30 @@ export default async function AdminPayoutsPage() {
 										</Button>
 									</form>
 								</div>
-								<dl className="mt-3 grid gap-x-6 gap-y-1 rounded-md bg-neutral-50 p-3 text-sm sm:grid-cols-[auto,1fr]">
-									<dt className="text-neutral-500">Verkäufer</dt>
+								<dl className="mt-3 grid gap-x-6 gap-y-1 rounded-md bg-neutral-50 dark:bg-neutral-900 p-3 text-sm sm:grid-cols-[auto,1fr]">
+									<dt className="text-neutral-500 dark:text-neutral-400">Verkäufer</dt>
 									<dd>
 										{seller.name} ({seller.email})
 									</dd>
 									{seller.payoutMethod === "iban" ? (
 										<>
-											<dt className="text-neutral-500">{PAYOUT_METHOD_LABEL.iban}</dt>
+											<dt className="text-neutral-500 dark:text-neutral-400">{PAYOUT_METHOD_LABEL.iban}</dt>
 											<dd className="select-all">
 												{seller.payoutHolder} · {seller.payoutIban}
 											</dd>
 										</>
 									) : seller.payoutMethod === "paypal" ? (
 										<>
-											<dt className="text-neutral-500">{PAYOUT_METHOD_LABEL.paypal}</dt>
+											<dt className="text-neutral-500 dark:text-neutral-400">{PAYOUT_METHOD_LABEL.paypal}</dt>
 											<dd className="select-all">{seller.payoutPaypalEmail}</dd>
 										</>
 									) : (
 										<>
-											<dt className="text-neutral-500">Auszahlung</dt>
+											<dt className="text-neutral-500 dark:text-neutral-400">Auszahlung</dt>
 											<dd className="text-destructive">Keine Auszahlungsdaten hinterlegt</dd>
 										</>
 									)}
-									<dt className="text-neutral-500">Verwendungszweck</dt>
+									<dt className="text-neutral-500 dark:text-neutral-400">Verwendungszweck</dt>
 									<dd className="select-all">Vertragsmarkt Verkauf {sale.id.slice(0, 8)}</dd>
 								</dl>
 							</li>

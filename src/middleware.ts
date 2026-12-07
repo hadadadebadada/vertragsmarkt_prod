@@ -10,7 +10,16 @@ const ProtectedPaths: { prefix: string; role?: "admin" }[] = [
 ];
 
 export async function middleware(request: NextRequest) {
-	const { pathname, search } = request.nextUrl;
+	const { pathname, search, searchParams } = request.nextUrl;
+
+	// Return from Google: /login is the redirect URI registered with Google
+	if (pathname === "/login") {
+		if (searchParams.has("state") && (searchParams.has("code") || searchParams.has("error"))) {
+			return NextResponse.rewrite(new URL(`/api/auth/google/callback${search}`, request.url));
+		}
+		return NextResponse.next();
+	}
+
 	const rule = ProtectedPaths.find((p) => pathname === p.prefix || pathname.startsWith(`${p.prefix}/`));
 	const session = await getSessionFromRequest(request);
 
@@ -24,5 +33,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/orders/:path*", "/admin/:path*", "/konto/:path*"],
+	matcher: ["/login", "/orders/:path*", "/admin/:path*", "/konto/:path*"],
 };

@@ -22,7 +22,7 @@ export default async function PurchaseSuccessPage(props: { searchParams: Promise
 		return (
 			<section className="max-w-2xl py-8">
 				<h1 className="text-2xl font-bold">Zahlung wird verarbeitet</h1>
-				<p className="mt-2 text-neutral-700">
+				<p className="mt-2 text-neutral-700 dark:text-neutral-300">
 					Sobald deine Zahlung bestätigt ist, findest du den Vertrag unter{" "}
 					<YnsLink href="/konto/kaeufe" className="underline">
 						Meine Käufe
@@ -39,7 +39,7 @@ export default async function PurchaseSuccessPage(props: { searchParams: Promise
 		<section className="max-w-2xl py-8">
 			<h1 className="text-3xl font-bold">Vielen Dank für deinen Kauf!</h1>
 			{contract && (
-				<p className="mt-2 text-neutral-700">
+				<p className="mt-2 text-neutral-700 dark:text-neutral-300">
 					Du hast <strong>{`${contract.provider} ${contract.tariff}`}</strong> für {formatEuro(sale.amount)}{" "}
 					gekauft.
 				</p>
@@ -62,7 +62,7 @@ export default async function PurchaseSuccessPage(props: { searchParams: Promise
 			</div>
 			<YnsLink
 				href="/konto/kaeufe"
-				className="mt-6 inline-flex h-10 items-center rounded-full bg-neutral-900 px-6 font-medium text-white"
+				className="mt-6 inline-flex h-10 items-center rounded-full bg-neutral-900 dark:bg-neutral-100 px-6 font-medium text-white dark:text-neutral-900"
 			>
 				Zu meinen Käufen
 			</YnsLink>

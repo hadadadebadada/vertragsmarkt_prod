@@ -20,7 +20,30 @@ const SubmitButton = ({ pending, children }: { pending: boolean; children: React
 
 const withNext = (href: string, next?: string) => (next ? `${href}?next=${encodeURIComponent(next)}` : href);
 
-export function LoginForm({ next }: { next?: string }) {
+const GoogleButton = ({ next }: { next?: string }) => (
+	<div className="mb-4 grid gap-4">
+		<Button asChild variant="outline" className="w-full">
+			{/* plain link: the route redirects to Google and must not be prefetched */}
+			<a href={withNext("/api/auth/google", next)}>Mit Google fortfahren</a>
+		</Button>
+		<p className="text-center text-xs text-muted-foreground">
+			Mit der Anmeldung über Google akzeptierst du die{" "}
+			<Link href="/agb" className="underline" target="_blank">
+				AGB
+			</Link>{" "}
+			und hast die{" "}
+			<Link href="/dse" className="underline" target="_blank">
+				Datenschutzerklärung
+			</Link>{" "}
+			gelesen.
+		</p>
+		<p className="text-center text-sm text-muted-foreground">oder mit E-Mail</p>
+	</div>
+);
+
+type GoogleProps = { next?: string; google: boolean };
+
+export function LoginForm({ next, google, error }: GoogleProps & { error?: string }) {
 	const [state, action, pending] = useActionState<AuthFormState, FormData>(loginAction, undefined);
 
 	return (
@@ -32,6 +55,12 @@ export function LoginForm({ next }: { next?: string }) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
+				{error && (
+					<p role="alert" className="mb-4 text-sm text-destructive">
+						{error}
+					</p>
+				)}
+				{google && <GoogleButton next={next} />}
 				<form action={action} className="grid gap-4">
 					{next && <input type="hidden" name="next" value={next} />}
 					<div className="grid gap-2">
@@ -67,7 +96,7 @@ export function LoginForm({ next }: { next?: string }) {
 	);
 }
 
-export function RegisterForm({ next }: { next?: string }) {
+export function RegisterForm({ next, google }: GoogleProps) {
 	const [state, action, pending] = useActionState<AuthFormState, FormData>(registerAction, undefined);
 	const errors = state?.fieldErrors ?? {};
 
@@ -81,6 +110,7 @@ export function RegisterForm({ next }: { next?: string }) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
+				{google && <GoogleButton next={next} />}
 				<form action={action} className="grid gap-4" noValidate>
 					{next && <input type="hidden" name="next" value={next} />}
 					<div className="grid gap-2">
@@ -148,7 +178,7 @@ export function RegisterForm({ next }: { next?: string }) {
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
 	return (
-		<div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-neutral-50 p-6 md:p-10">
+		<div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-neutral-50 dark:bg-neutral-900 p-6 md:p-10">
 			<div className="flex w-full max-w-sm flex-col gap-6">
 				<Link href="/" className="self-center text-xl font-bold">
 					Vertragsmarkt

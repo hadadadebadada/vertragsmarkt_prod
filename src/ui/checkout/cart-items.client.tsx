@@ -75,7 +75,7 @@ export const CartItemQuantity = ({
 				className="group aspect-square p-0"
 				formAction={() => formAction("DECREASE")}
 			>
-				<span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-100 pb-0.5 font-bold leading-none text-black transition-colors group-hover:bg-neutral-500 group-hover:text-white">
+				<span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 pb-0.5 font-bold leading-none text-black dark:text-neutral-100 transition-colors group-hover:bg-neutral-500 group-hover:text-white">
 					–
 				</span>
 			</Button>
@@ -87,7 +87,7 @@ export const CartItemQuantity = ({
 				className="group aspect-square p-0"
 				formAction={() => formAction("INCREASE")}
 			>
-				<span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-100 pb-0.5 font-bold leading-none text-black transition-colors group-hover:bg-neutral-500 group-hover:text-white">
+				<span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 pb-0.5 font-bold leading-none text-black dark:text-neutral-100 transition-colors group-hover:bg-neutral-500 group-hover:text-white">
 					+
 				</span>
 			</Button> */}

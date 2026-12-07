@@ -4,6 +4,7 @@ import { env } from "@/env.mjs";
 import { invariant } from "@/lib/invariant";
 import { Elements } from "@stripe/react-stripe-js";
 import { type StripeElementLocale, type StripeElementsOptions, loadStripe } from "@stripe/stripe-js";
+import { useTheme } from "next-themes";
 import { type ReactNode, useMemo } from "react";
 
 export const StripeElementsContainer = ({
@@ -19,6 +20,7 @@ export const StripeElementsContainer = ({
 	stripeAccount?: string;
 	locale: string;
 }) => {
+	const { resolvedTheme } = useTheme();
 	const stripePublishableKey = publishableKey || env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 	invariant(stripePublishableKey, "Stripe publishable key is required");
 	const stripePromise = useMemo(
@@ -35,6 +37,7 @@ export const StripeElementsContainer = ({
 	const options = {
 		clientSecret: clientSecret,
 		appearance: {
+			theme: resolvedTheme === "dark" ? "night" : "stripe",
 			variables: {
 				fontFamily: `ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`,
 				fontSizeSm: "0.875rem",

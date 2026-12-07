@@ -1,6 +1,7 @@
 "use server";
 
 import { getDb, users } from "@/db";
+import { ADMIN_EMAIL, isAdminLogin } from "@/lib/admin";
 import { createSession, deleteSession } from "@/lib/auth";
 import { safeNext } from "@/lib/current-user";
 import { DUMMY_HASH, hashPassword, verifyPassword } from "@/lib/password";
@@ -35,6 +36,10 @@ export async function registerAction(_state: AuthFormState, formData: FormData):
 	}
 	const { name, email, password } = parsed.data;
 
+	if (email === ADMIN_EMAIL) {
+		return { fieldErrors: { email: ["Für diese E-Mail-Adresse gibt es bereits ein Konto."] }, values };
+	}
+
 	const [user] = await getDb()
 		.insert(users)
 		.values({ name, email, passwordHash: await hashPassword(password) })
@@ -56,15 +61,9 @@ export async function loginAction(_state: AuthFormState, formData: FormData): Pr
 		return { error: "E-Mail oder Passwort ist falsch.", values };
 	}
 
-	// Shop admin (Stripe orders overview), configured via env as before
-	if (
-		process.env.EMAIL &&
-		process.env.PASSWORD &&
-		email.data === process.env.EMAIL.toLowerCase() &&
-		password === process.env.PASSWORD
-	) {
+	if (isAdminLogin(email.data, password)) {
 		await createSession({ id: "admin", email: email.data, role: "admin" });
-		redirect("/orders");
+		redirect("/admin");
 	}
 
 	const user = await getDb().query.users.findFirst({ where: eq(users.email, email.data) });

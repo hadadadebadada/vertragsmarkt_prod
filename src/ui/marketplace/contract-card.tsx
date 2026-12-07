@@ -8,7 +8,7 @@ export const ContractCard = ({ contract }: { contract: Contract }) => {
 	return (
 		<YnsLink
 			href={`/marktplatz/${contract.id}`}
-			className="group flex h-full flex-col overflow-hidden rounded-lg border transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+			className="group flex h-full flex-col overflow-hidden rounded-lg border transition-colors hover:border-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-900"
 		>
 			{cover && (
 				<img
@@ -19,11 +19,11 @@ export const ContractCard = ({ contract }: { contract: Contract }) => {
 				/>
 			)}
 			<div className="flex flex-1 flex-col p-4">
-				<p className="text-sm font-medium text-neutral-500">
+				<p className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
 					{category.label} · {contract.provider}
 				</p>
-				<h3 className="text-lg font-semibold text-neutral-900">{contract.tariff}</h3>
-				<dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm text-neutral-700">
+				<h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{contract.tariff}</h3>
+				<dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm text-neutral-700 dark:text-neutral-300">
 					<dt>{contract.category === "mobilfunk" ? "Grundgebühr" : "Kosten"}</dt>
 					<dd className="tabular-nums">{formatEuro(contract.monthlyFee)} / Monat</dd>
 					<dt>Restlaufzeit</dt>

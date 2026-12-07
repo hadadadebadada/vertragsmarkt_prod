@@ -26,7 +26,7 @@ export async function CategoryBox({
 					src={src}
 				/>
 			</div>
-			<div className="justify-end gap-2 px-4 py-2 text-neutral-600">
+			<div className="justify-end gap-2 px-4 py-2 text-neutral-600 dark:text-neutral-400">
 				<h3 className="text-lg font-bold tracking-tight">{categoryName}</h3>
 				<p>{categoryName === "Verkaufen" ? "Jetzt verkaufen" : t("shopNow")}</p>
 			</div>

@@ -1,16 +1,16 @@
 export default function ImpressumPage() {
 	return (
-		<div className="min-h-screen bg-gray-50 py-8">
+		<div className="min-h-screen bg-gray-50 dark:bg-background py-8">
 			<div className="container mx-auto px-4">
 				{/* Page Title */}
 				<h1 className="text-3xl font-bold text-center mb-8">Impressum</h1>
 
 				{/* Content Container */}
-				<div className="bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto">
+				<div className="bg-white dark:bg-background shadow-lg rounded-lg p-8 max-w-4xl mx-auto">
 					{/* Section: Angaben gemäß § 5 DDG */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Angaben gemäß § 5 DDG</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Vertragsmarkt UG
 							<br />
 							Gustav Adolf Straße 7
@@ -22,7 +22,7 @@ export default function ImpressumPage() {
 					{/* Section: Kontakt */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Kontakt</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Telefon: +49 (0) 0177 2266449
 							<br />
 							E-Mail: info@vertragsmarkt.de
@@ -32,7 +32,7 @@ export default function ImpressumPage() {
 					{/* Section: Umsatzsteuer-ID */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Umsatzsteuer-ID</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:
 							<br />
 							DE6813302268
@@ -42,13 +42,13 @@ export default function ImpressumPage() {
 					{/* Section: EU-Streitschlichtung */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">EU-Streitschlichtung</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
 							<a
 								href="https://ec.europa.eu/consumers/odr"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-blue-600 hover:underline"
+								className="text-blue-600 dark:text-blue-400 hover:underline"
 							>
 								https://ec.europa.eu/consumers/odr
 							</a>
@@ -61,7 +61,7 @@ export default function ImpressumPage() {
 						<h2 className="text-xl font-semibold mb-4">
 							Verbraucherstreitbeilegung/Universalschlichtungsstelle
 						</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
 							Verbraucherschlichtungsstelle teilzunehmen.
 						</p>
@@ -70,7 +70,7 @@ export default function ImpressumPage() {
 					{/* Section: Haftung für Inhalte */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Haftung für Inhalte</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Als Diensteanbieter sind wir gemäß § 7 Abs.1 DDG für eigene Inhalte auf diesen Seiten nach den
 							allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir als Diensteanbieter jedoch
 							nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach
@@ -87,7 +87,7 @@ export default function ImpressumPage() {
 					{/* Section: Haftung für Links */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Haftung für Links</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss
 							haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die
 							Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten
@@ -105,7 +105,7 @@ export default function ImpressumPage() {
 					{/* Section: Urheberrecht */}
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">Urheberrecht</h2>
-						<p className="text-gray-700">
+						<p className="text-gray-700 dark:text-neutral-300">
 							Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem
 							deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der
 							Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des

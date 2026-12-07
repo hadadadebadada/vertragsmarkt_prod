@@ -45,8 +45,9 @@ export const PaymentOptions = ({
 						<label
 							key={option.value}
 							className={cn(
-								"flex cursor-pointer items-center justify-between gap-4 rounded-md border p-3 transition-colors hover:bg-neutral-100",
-								mode === option.value && "border-black bg-neutral-50",
+								"flex cursor-pointer items-center justify-between gap-4 rounded-md border p-3 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800",
+								mode === option.value &&
+									"border-black dark:border-neutral-300 bg-neutral-50 dark:bg-neutral-900",
 							)}
 						>
 							<span className="flex items-center gap-3">
@@ -60,7 +61,9 @@ export const PaymentOptions = ({
 								/>
 								<span className="font-medium">{option.title}</span>
 							</span>
-							<span className="text-right text-sm text-neutral-700 tabular-nums">{option.detail}</span>
+							<span className="text-right text-sm text-neutral-700 dark:text-neutral-300 tabular-nums">
+								{option.detail}
+							</span>
 						</label>
 					))}
 				</fieldset>
@@ -70,7 +73,7 @@ export const PaymentOptions = ({
 				<form action={startMonthlyCheckoutAction} className="grid">
 					<input type="hidden" name="productId" value={productId} />
 					<MonthlySubmitButton disabled={disabled} />
-					<p className="mt-2 text-xs text-neutral-500">
+					<p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
 						{`${monthly.months} Raten zu je ${monthly.amountLabel}, Gesamtbetrag ${oneTimeLabel}. Die Zahlung endet automatisch nach ${monthly.months} Monaten.`}
 					</p>
 				</form>

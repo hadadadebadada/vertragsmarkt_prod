@@ -42,13 +42,13 @@ export default async function MarketplacePage(props: {
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div>
 					<h1 className="text-3xl font-bold leading-none tracking-tight">Marktplatz</h1>
-					<p className="mt-2 text-neutral-600">
+					<p className="mt-2 text-neutral-600 dark:text-neutral-400">
 						Laufende Verträge, direkt von privat angeboten: Mobilfunk, Fitness, Freizeit, Zeitung und mehr.
 					</p>
 				</div>
 				<YnsLink
 					href="/verkaufen"
-					className="inline-flex h-10 items-center rounded-full border border-black px-6 font-medium"
+					className="inline-flex h-10 items-center rounded-full border border-black dark:border-neutral-300 px-6 font-medium"
 				>
 					Eigenen Vertrag verkaufen
 				</YnsLink>
@@ -57,7 +57,7 @@ export default async function MarketplacePage(props: {
 			<MarketFilter query={query} />
 
 			{list.length === 0 ? (
-				<p className="mt-8 text-neutral-600">
+				<p className="mt-8 text-neutral-600 dark:text-neutral-400">
 					{filtered ? (
 						<>
 							Keine Verträge gefunden.{" "}
@@ -71,7 +71,7 @@ export default async function MarketplacePage(props: {
 				</p>
 			) : (
 				<>
-					<p className="mt-6 text-sm text-neutral-600" aria-live="polite">
+					<p className="mt-6 text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">
 						{list.length} {list.length === 1 ? "Vertrag" : "Verträge"}
 					</p>
 					<ContractGrid contracts={list} />

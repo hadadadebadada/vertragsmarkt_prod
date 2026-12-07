@@ -15,12 +15,12 @@ export default async function PayoutPage(props: {
 	return (
 		<section className="max-w-2xl">
 			<h1 className="text-2xl font-bold">Auszahlung</h1>
-			<p className="mt-4 text-neutral-700">
+			<p className="mt-4 text-neutral-700 dark:text-neutral-300">
 				Der Käufer bezahlt den Kaufpreis an Vertragsmarkt. Wir überweisen dir deinen Anteil, sobald der
 				Verkauf abgeschlossen ist. Sag uns dafür einfach, ob wir dir das Geld per Banküberweisung oder per
 				PayPal schicken sollen – ein Stripe-Konto brauchst du nicht.
 			</p>
-			<ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-neutral-700">
+			<ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-neutral-700 dark:text-neutral-300">
 				<li>Verträge einstellen ist kostenlos.</li>
 				<li>Bei einem Verkauf behalten wir {PLATFORM_FEE_PERCENT}&nbsp;% vom Verkaufspreis ein.</li>
 				<li>Den Rest überweist Vertragsmarkt an dich.</li>
@@ -29,7 +29,7 @@ export default async function PayoutPage(props: {
 			{gespeichert && (
 				<p
 					role="status"
-					className="mt-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900"
+					className="mt-4 rounded-md border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950 p-3 text-sm text-green-900 dark:text-green-100"
 				>
 					Deine Auszahlungsdaten wurden gespeichert.
 				</p>

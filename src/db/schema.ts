@@ -1,5 +1,16 @@
 import { relations, sql } from "drizzle-orm";
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+	boolean,
+	date,
+	index,
+	integer,
+	pgEnum,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uuid,
+} from "drizzle-orm/pg-core";
 
 export const contractStatus = pgEnum("contract_status", ["draft", "active", "sold"]);
 export const saleStatus = pgEnum("sale_status", ["pending", "paid", "expired"]);
@@ -10,7 +21,10 @@ export const users = pgTable("users", {
 	id: uuid("id").primaryKey().defaultRandom(),
 	email: text("email").notNull().unique(),
 	name: text("name").notNull(),
-	passwordHash: text("password_hash").notNull(),
+	/** null for accounts that sign in with Google */
+	passwordHash: text("password_hash"),
+	/** Google account id ("sub") */
+	googleId: text("google_id").unique(),
 	/** How Vertragsmarkt pays the seller after a sale (the buyer pays Vertragsmarkt, we forward the money) */
 	payoutMethod: payoutMethod("payout_method"),
 	/** Account holder, for IBAN payouts */
@@ -89,6 +103,17 @@ export const sales = pgTable("sales", {
 	payoutStatus: payoutStatus("payout_status").notNull().default("pending"),
 	paidOutAt: timestamp("paid_out_at", { withTimezone: true }),
 });
+
+/** Anonymous page view counter: no cookies, IP addresses or user ids */
+export const pageViews = pgTable(
+	"page_views",
+	{
+		day: date("day").notNull(),
+		path: text("path").notNull(),
+		views: integer("views").notNull().default(1),
+	},
+	(t) => [primaryKey({ columns: [t.day, t.path] })],
+);
 
 export const usersRelations = relations(users, ({ many }) => ({
 	contracts: many(contracts, { relationName: "seller" }),

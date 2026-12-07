@@ -23,7 +23,7 @@ export default async function EditContractPage(props: {
 			{fehler === "pflichtangaben" && (
 				<p
 					role="alert"
-					className="mb-6 max-w-2xl rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"
+					className="mb-6 max-w-2xl rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950 p-3 text-sm text-amber-950 dark:text-amber-100"
 				>
 					Zum Veröffentlichen fehlen noch die Rufnummer des Vertrags und deine Bestätigung zur Übertragung.
 				</p>

@@ -23,11 +23,11 @@ export const ProductList = async ({ products: allProducts }: { products: Commerc
 					return (
 						<li key={product.id} className="group">
 							<YnsLink href={`/product/${product.metadata.slug}`}>
-								<article className="overflow-hidden bg-white">
+								<article className="overflow-hidden bg-white dark:bg-background">
 									{product.images[0] && (
-										<div className="rounded-lg aspect-square w-full overflow-hidden bg-neutral-100">
+										<div className="rounded-lg aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
 											<Image
-												className="group-hover:rotate hover-perspective w-full bg-neutral-100 object-cover object-center transition-opacity group-hover:opacity-75"
+												className="group-hover:rotate hover-perspective w-full bg-neutral-100 dark:bg-neutral-800 object-cover object-center transition-opacity group-hover:opacity-75"
 												src={product.images[0]}
 												width={768}
 												height={768}
@@ -39,8 +39,10 @@ export const ProductList = async ({ products: allProducts }: { products: Commerc
 										</div>
 									)}
 									<div className="p-2">
-										<h2 className="text-xl font-medium text-neutral-700">{product.name}</h2>
-										<footer className="text-base font-normal text-neutral-900">
+										<h2 className="text-xl font-medium text-neutral-700 dark:text-neutral-300">
+											{product.name}
+										</h2>
+										<footer className="text-base font-normal text-neutral-900 dark:text-neutral-100">
 											{product.default_price.unit_amount && (
 												<p>
 													{formatMoney({
@@ -51,7 +53,7 @@ export const ProductList = async ({ products: allProducts }: { products: Commerc
 												</p>
 											)}
 											{product.default_price.unit_amount && monthsOf(product) > 0 && (
-												<p className="text-sm text-neutral-600">
+												<p className="text-sm text-neutral-600 dark:text-neutral-400">
 													oder {monthsOf(product)} ×{" "}
 													{formatMoney({
 														amount: Math.round(product.default_price.unit_amount / monthsOf(product)),

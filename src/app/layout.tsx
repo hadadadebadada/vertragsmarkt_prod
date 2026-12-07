@@ -3,9 +3,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { env, publicUrl } from "@/env.mjs";
 import { IntlClientProvider } from "@/i18n/client";
 import { getLocale, getMessages, getTranslations } from "@/i18n/server";
+import { VisitCounter } from "@/ui/visit-counter.client";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import Script from "next/script";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -22,14 +24,19 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	const messages = await getMessages();
 
 	return (
-		<html lang={locale} className="h-full antialiased">
+		<html lang={locale} className="h-full antialiased" suppressHydrationWarning>
 			<body className="flex min-h-full flex-col">
-				<IntlClientProvider messages={messages} locale={locale}>
-					<div className="flex min-h-full flex-1 flex-col bg-white" vaul-drawer-wrapper="">
-						{children}
-					</div>
-					<Toaster position="top-center" offset={10} />
-				</IntlClientProvider>
+				<ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+					<IntlClientProvider messages={messages} locale={locale}>
+						<div
+							className="flex min-h-full flex-1 flex-col bg-white dark:bg-background"
+							vaul-drawer-wrapper=""
+						>
+							{children}
+						</div>
+						<Toaster position="top-center" offset={10} />
+					</IntlClientProvider>
+				</ThemeProvider>
 				{env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
 					<Script
 						async
@@ -38,6 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 						data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
 					/>
 				)}
+				<VisitCounter />
 				<SpeedInsights />
 				<Analytics />
 			</body>
