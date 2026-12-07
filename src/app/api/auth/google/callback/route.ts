@@ -3,6 +3,7 @@ import { publicUrl } from "@/env.mjs";
 import { createSession } from "@/lib/auth";
 import { safeNext } from "@/lib/current-user";
 import { GOOGLE_STATE_COOKIE, googleCredentials, googleRedirectUri } from "@/lib/google-auth";
+import { notifyRegistration } from "@/lib/notifications";
 import { eq } from "drizzle-orm";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -69,6 +70,7 @@ export async function GET(request: NextRequest) {
 				.onConflictDoNothing({ target: users.email })
 				.returning();
 			if (!user) return redirectTo("/login?error=exists");
+			notifyRegistration(user.email);
 		}
 
 		await createSession({ id: user.id, email: user.email, role: "user" });

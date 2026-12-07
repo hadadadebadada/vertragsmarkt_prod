@@ -17,6 +17,7 @@ import {
 	sellerPayout,
 	transferInfo,
 } from "./marketplace-shared";
+import { notifyPurchaseStarted } from "./notifications";
 
 export * from "./marketplace-shared";
 
@@ -248,6 +249,11 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 			cancel_url: `${baseUrl}/marktplatz/${contract.id}?abgebrochen=1`,
 		});
 
+		// Only on this buyer's first attempt, so retrying the checkout cannot flood the seller with mails
+		const earlierAttempt = await db.query.sales.findFirst({
+			where: and(eq(sales.contractId, contract.id), eq(sales.buyerId, buyer.id)),
+		});
+
 		await db.insert(sales).values({
 			contractId: contract.id,
 			buyerId: buyer.id,
@@ -259,6 +265,7 @@ export async function startPurchase(buyer: User, contractId: string, baseUrl: st
 		await db.update(contracts).set({ reservedSessionId: session.id }).where(eq(contracts.id, contract.id));
 
 		if (!session.url) throw new Error("Stripe did not return a checkout URL");
+		if (!earlierAttempt) notifyPurchaseStarted(seller, contract);
 		return session.url;
 	} catch (error) {
 		await db
@@ -315,6 +322,7 @@ export async function completePurchase(sessionOrId: string | Stripe.Checkout.Ses
 	// Only the call that actually completed the sale notifies, so success page and webhook never double-send
 	if (fresh && sale) {
 		await notifySellerOfSale(sale).catch((error) => console.error("Seller notification failed:", error));
+		await notifyBuyerOfPurchase(sale).catch((error) => console.error("Buyer notification failed:", error));
 	}
 	return sale ?? null;
 }
@@ -347,6 +355,31 @@ async function notifySellerOfSale(sale: Sale) {
 			"",
 			`Wir überweisen dir ${formatEuro(sellerPayout(sale.amount))} (Verkaufspreis abzüglich Gebühr) an die hinterlegten Auszahlungsdaten.`,
 			`Alle Details findest du in deinem Konto: ${publicUrl}/konto`,
+			"",
+			"Dein Vertragsmarkt-Team",
+		].join("\n"),
+	});
+}
+
+/** Confirms the purchase to the buyer; contract number and contact details stay behind the login. */
+async function notifyBuyerOfPurchase(sale: Sale) {
+	const contract = await getDb().query.contracts.findFirst({
+		where: eq(contracts.id, sale.contractId),
+		with: { buyer: true },
+	});
+	if (!contract?.buyer) return;
+	const name = `${contract.provider} ${contract.tariff}`;
+
+	await sendMail({
+		to: contract.buyer.email,
+		subject: `Dein Kauf: ${name}`,
+		text: [
+			`Hallo ${contract.buyer.name},`,
+			"",
+			`du hast den Vertrag ${name} für ${formatEuro(sale.amount)} erworben. Deine Zahlung ist eingegangen.`,
+			"",
+			"Der Verkäufer ist informiert. Die Daten des Vertrags, die Kontaktdaten des Verkäufers und die nächsten Schritte findest du hier:",
+			`${publicUrl}/konto/kaeufe`,
 			"",
 			"Dein Vertragsmarkt-Team",
 		].join("\n"),

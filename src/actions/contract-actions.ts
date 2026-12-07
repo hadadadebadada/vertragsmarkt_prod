@@ -19,6 +19,7 @@ import {
 	publishErrors,
 	startPurchase,
 } from "@/lib/marketplace";
+import { notifyContractOnline } from "@/lib/notifications";
 import { deleteImages, imageOwner, isImageKey } from "@/lib/storage";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -132,6 +133,7 @@ export async function saveContractAction(
 
 	const db = getDb();
 	let contractId: string;
+	let wasOnline = false;
 	if (typeof id === "string" && id) {
 		const existing = await getOwnContract(user.id, id);
 		if (!existing) return { error: "Vertrag nicht gefunden.", values };
@@ -153,6 +155,7 @@ export async function saveContractAction(
 		// Images the seller removed are no longer needed in the bucket
 		await deleteImages(existing.images.filter((key) => !data.images.includes(key)));
 		contractId = existing.id;
+		wasOnline = existing.status === "active";
 	} else {
 		const [created] = await db
 			.insert(contracts)
@@ -167,6 +170,7 @@ export async function saveContractAction(
 		contractId = created.id;
 	}
 
+	if (canPublish && !wasOnline) notifyContractOnline(user, { ...data, id: contractId });
 	revalidatePath("/marktplatz");
 	revalidatePath("/konto");
 	if (wantsPublish && !canPublish) {
@@ -198,6 +202,7 @@ export async function setContractStatusAction(formData: FormData) {
 		.update(contracts)
 		.set({ status, updatedAt: new Date() })
 		.where(and(eq(contracts.id, contract.id), eq(contracts.sellerId, user.id)));
+	if (status === "active" && contract.status !== "active") notifyContractOnline(user, contract);
 	revalidatePath("/marktplatz");
 	revalidatePath("/konto");
 }
@@ -281,6 +286,7 @@ export async function savePayoutAction(
 				.update(contracts)
 				.set({ status: "active", updatedAt: new Date() })
 				.where(and(eq(contracts.id, contract.id), eq(contracts.sellerId, user.id)));
+			notifyContractOnline(user, contract);
 			revalidatePath("/marktplatz");
 			revalidatePath("/konto");
 			redirect(`/konto?gespeichert=${contract.id}&online=1`);

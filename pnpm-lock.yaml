@@ -138,6 +138,9 @@ importers:
       next-themes:
         specifier: 0.4.4
         version: 0.4.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      nodemailer:
+        specifier: ^7
+        version: 7.0.13
       postgres:
         specifier: 4.1.1
         version: 4.1.1
@@ -229,6 +232,9 @@ importers:
       '@types/node':
         specifier: ^20 || ^22
         version: 22.10.5
+      '@types/nodemailer':
+        specifier: ^7
+        version: 7.0.12
       '@types/react':
         specifier: 19.2.9
         version: 19.2.9
@@ -2577,6 +2583,9 @@ packages:
   '@types/node@22.10.5':
     resolution: {integrity: sha512-F8Q+SeGimwOo86fiovQh8qiXfFEh2/ocYv7tU5pJ3EXMSSxk1Joj5wefpFK2fHTf/N6HKGSxIDBT9f3gCxXPkQ==}
 
+  '@types/nodemailer@7.0.12':
+    resolution: {integrity: sha512-80vKwiIsVSyFA1rRovH59jNPLBOuc6dRZIHEu40gXTkBkZnQv8vog1xSGEb9j5q/tdMAs5ivvDR2pLTU0hGHXA==}
+
   '@types/normalize-package-data@2.4.4':
     resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}
 
@@ -4279,6 +4288,10 @@ packages:
 
   node-releases@2.0.19:
     resolution: {integrity: sha512-xxOWJsBKtzAq7DY0J+DTzuz58K8e7sJbdgwkbMWQe8UYB6ekmsQ45q0M/tJDsGaZmbC+l7n57UV8Hl5tHxO9uw==}
+
+  nodemailer@7.0.13:
+    resolution: {integrity: sha512-PNDFSJdP+KFgdsG3ZzMXCgquO7I6McjY2vlqILjtJd0hy8wEvtugS9xKRF2NWlPNGxvLCXlTNIae4serI7dinw==}
+    engines: {node: '>=6.0.0'}
 
   normalize-package-data@2.5.0:
     resolution: {integrity: sha512-/5CMN3T0R4XTj4DcGaexo+roZSdSFW/0AOOTROrjxzCG1wrWXEsGbRKevjlIL+ZDE4sZlJr5ED4YW0yqmkK+eA==}
@@ -7653,6 +7666,10 @@ snapshots:
     dependencies:
       undici-types: 6.20.0
 
+  '@types/nodemailer@7.0.12':
+    dependencies:
+      '@types/node': 22.10.5
+
   '@types/normalize-package-data@2.4.4': {}
 
   '@types/pg@8.11.6':
@@ -9526,6 +9543,8 @@ snapshots:
       skin-tone: 2.0.0
 
   node-releases@2.0.19: {}
+
+  nodemailer@7.0.13: {}
 
   normalize-package-data@2.5.0:
     dependencies:

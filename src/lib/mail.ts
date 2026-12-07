@@ -1,26 +1,26 @@
 import "server-only";
+import nodemailer from "nodemailer";
+
+type Mail = { to: string; subject: string; text: string };
 
 /**
- * Sends a plain-text email through Resend (https://resend.com). Without RESEND_API_KEY nothing is
- * sent and the message is only logged, so local development works without an email provider.
+ * Sends a plain-text email from the info@vertragsmarkt.de mailbox (SMTP, hosted at Hostinger).
+ * Without SMTP_PASSWORD nothing is sent, so local development works without a mailbox.
  */
-export async function sendMail({ to, subject, text }: { to: string; subject: string; text: string }) {
-	const apiKey = process.env.RESEND_API_KEY;
-	if (!apiKey) {
-		console.log(`[mail] RESEND_API_KEY not set, not sending "${subject}" to ${to}`);
+export async function sendMail({ to, subject, text }: Mail) {
+	const password = process.env.SMTP_PASSWORD;
+	if (!password) {
+		console.log(`[mail] SMTP_PASSWORD not set, not sending "${subject}"`);
 		return;
 	}
-	const response = await fetch("https://api.resend.com/emails", {
-		method: "POST",
-		headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-		body: JSON.stringify({
-			from: process.env.MAIL_FROM || "Vertragsmarkt <info@vertragsmarkt.de>",
-			to,
-			subject,
-			text,
-		}),
+	const user = process.env.SMTP_USER || "info@vertragsmarkt.de";
+	const port = Number(process.env.SMTP_PORT || 465);
+	const transport = nodemailer.createTransport({
+		host: process.env.SMTP_HOST || "smtp.hostinger.com",
+		port,
+		secure: port === 465,
+		auth: { user, pass: password },
+		connectionTimeout: 10_000,
 	});
-	if (!response.ok) {
-		throw new Error(`Sending email failed: ${response.status} ${await response.text()}`);
-	}
+	await transport.sendMail({ from: `Vertragsmarkt <${user}>`, to, subject, text });
 }

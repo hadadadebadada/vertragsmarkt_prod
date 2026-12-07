@@ -4,6 +4,7 @@ import { getDb, users } from "@/db";
 import { ADMIN_EMAIL, isAdminLogin } from "@/lib/admin";
 import { createSession, deleteSession } from "@/lib/auth";
 import { safeNext } from "@/lib/current-user";
+import { notifyRegistration } from "@/lib/notifications";
 import { DUMMY_HASH, hashPassword, verifyPassword } from "@/lib/password";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -49,6 +50,7 @@ export async function registerAction(_state: AuthFormState, formData: FormData):
 		return { fieldErrors: { email: ["Für diese E-Mail-Adresse gibt es bereits ein Konto."] }, values };
 	}
 
+	notifyRegistration(user.email);
 	await createSession({ id: user.id, email: user.email, role: "user" });
 	redirect(safeNext(formData.get("next")));
 }
