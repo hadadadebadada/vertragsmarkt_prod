@@ -1,3 +1,5 @@
+import { CookieResetButton } from "@/ui/cookie-reset-button";
+
 export default function DSEPage() {
 	return (
 		<div className="min-h-screen bg-gray-50 dark:bg-background py-8">
@@ -174,6 +176,11 @@ export default function DSEPage() {
 							diese Einwilligung jederzeit widerrufen oder Ihre Präferenzen anpassen, indem Sie die
 							entsprechenden Einstellungen in Ihrem Vertragsmarkt-Konto vornehmen.
 						</p>
+						<p className="text-gray-700 dark:text-neutral-300 mt-4">
+							Ihre Auswahl zu Cookies können Sie jederzeit widerrufen. Danach fragen wir beim nächsten Besuch
+							erneut.
+						</p>
+						<CookieResetButton />
 					</section>
 
 					{/* Section: VI. Verwendung von Google Analytics */}
@@ -308,6 +315,66 @@ export default function DSEPage() {
 					</section>
 
 					{/* Section: VIII. Kontaktformular */}
+					<section className="mb-8 space-y-3 text-gray-700 dark:text-neutral-300">
+						<h2 className="text-xl font-semibold mb-4 text-foreground">
+							VIII a. Nutzerkonto, Marktplatz, eigene Verträge und weitere Dienste
+						</h2>
+						<p>
+							<strong>Anmeldung mit Google:</strong> Wenn Sie sich mit Google anmelden, erhalten wir von
+							Google Ihren Namen, Ihre E-Mail-Adresse und eine Google-Kennung. Rechtsgrundlage ist Art. 6 Abs.
+							1 lit. b DSGVO. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4,
+							Irland.
+						</p>
+						<p>
+							<strong>Persönliche Daten für Verträge:</strong> Für Verträge zwischen Nutzern verarbeiten wir
+							Vor- und Nachnamen, Anschrift und E-Mail-Adresse beider Parteien sowie den Vertragsinhalt. Diese
+							Angaben werden in den Vertrag aufgenommen und dem Vertragspartner erst nach Vertragsschluss
+							angezeigt (Art. 6 Abs. 1 lit. b DSGVO). Den geschlossenen Vertrag speichern wir unverändert mit
+							Zeitpunkten von Anfrage und Annahme, damit beide Parteien ihn nachweisen können (Art. 6 Abs. 1
+							lit. b und f DSGVO).
+						</p>
+						<p>
+							<strong>Plattformsteuer (PStTG):</strong> Von Anbietern von Verkäufen sowie Dienst- und
+							Werkleistungen erheben wir zusätzlich Geburtsdatum und Steuer-Identifikationsnummer und melden
+							diese Daten mit Anzahl, Entgelten und Gebühren der Verträge jährlich an das Bundeszentralamt für
+							Steuern, das sie an die Finanzbehörden weiterleiten kann. Rechtsgrundlage ist Art. 6 Abs. 1 lit.
+							c DSGVO in Verbindung mit dem Plattformen-Steuertransparenzgesetz; die Daten bewahren wir zehn
+							Jahre auf.
+						</p>
+						<p>
+							<strong>Zahlungen:</strong> Kaufpreise im Marktplatz für Vertragsübernahmen und Gebühren für
+							eigene Verträge werden über Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2,
+							Irland, abgewickelt. Stripe erhält dazu Ihre E-Mail-Adresse und Zahlungsdaten (Art. 6 Abs. 1
+							lit. b DSGVO). Für Auszahlungen an Verkäufer speichern wir IBAN und Kontoinhaber oder die
+							PayPal-Adresse.
+						</p>
+						<p>
+							<strong>Meldungen von Inhalten:</strong> Wenn Sie ein Angebot melden, verarbeiten wir Ihren
+							Namen, Ihre E-Mail-Adresse und Ihre Begründung, um die Meldung zu bearbeiten und Ihnen die
+							Entscheidung mitzuteilen (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 Digital Services
+							Act).
+						</p>
+						<p>
+							<strong>E-Mails:</strong> Benachrichtigungen versenden wir über unser Postfach bei Hostinger
+							International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Zypern (Art. 6 Abs. 1 lit. b DSGVO).
+						</p>
+						<p>
+							<strong>Bilder:</strong> Hochgeladene Bilder speichern wir bei Scaleway SAS, 8 rue de la Ville
+							l'Évêque, 75008 Paris, Frankreich, in einem Rechenzentrum in Amsterdam. Standortdaten (EXIF)
+							werden beim Hochladen entfernt.
+						</p>
+						<p>
+							<strong>Besucherzählung:</strong> Wir zählen ohne Cookies, wie oft unsere Seiten aufgerufen
+							werden. Gespeichert werden nur Tag, Seite und Anzahl, keine IP-Adressen oder Kennungen, die
+							einen Bezug zu Ihrer Person erlauben.
+						</p>
+						<p>
+							<strong>Speicherdauer:</strong> Kontodaten löschen wir nach Beendigung des Nutzungsvertrags.
+							Geschlossene Verträge und abrechnungsrelevante Daten bewahren wir so lange auf, wie es
+							gesetzlich vorgeschrieben ist (bis zu zehn Jahre nach HGB, AO und PStTG).
+						</p>
+					</section>
+
 					<section className="mb-8">
 						<h2 className="text-xl font-semibold mb-4">VIII. Kontaktformular</h2>
 						<p className="text-gray-700 dark:text-neutral-300">

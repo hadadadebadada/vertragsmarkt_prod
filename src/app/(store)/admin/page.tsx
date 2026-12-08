@@ -77,6 +77,12 @@ export default async function AdminDashboardPage() {
 					<YnsLink href="/admin/auszahlungen" className="underline">
 						Auszahlungen ({sales?.openPayouts ?? 0} offen)
 					</YnsLink>
+					<YnsLink href="/admin/meldungen" className="underline">
+						Meldungen
+					</YnsLink>
+					<YnsLink href="/admin/plattformsteuer" className="underline">
+						Plattformsteuer
+					</YnsLink>
 					<YnsLink href="/orders" className="underline">
 						Shop-Bestellungen
 					</YnsLink>

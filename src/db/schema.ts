@@ -31,6 +31,14 @@ export const users = pgTable("users", {
 	payoutHolder: text("payout_holder"),
 	payoutIban: text("payout_iban"),
 	payoutPaypalEmail: text("payout_paypal_email"),
+	/** Home address: needed as a contract party and, for providers, for the platform tax report (PStTG) */
+	street: text("street"),
+	postalCode: text("postal_code"),
+	addressCity: text("address_city"),
+	/** ISO date, required from providers by the PStTG */
+	birthDate: date("birth_date"),
+	/** German tax id (Steuer-ID), required from providers of services and sales by the PStTG */
+	taxId: text("tax_id"),
 	createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -68,6 +76,8 @@ export const contracts = pgTable(
 		/** While a buyer is in Stripe Checkout the contract is reserved for them */
 		reservedUntil: timestamp("reserved_until", { withTimezone: true }),
 		reservedSessionId: text("reserved_session_id"),
+		/** Set when Vertragsmarkt blocked the listing after a report (DSA); the seller cannot publish it again */
+		blockedReason: text("blocked_reason"),
 		buyerId: uuid("buyer_id").references(() => users.id, { onDelete: "set null" }),
 		soldAt: timestamp("sold_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -104,6 +114,131 @@ export const sales = pgTable("sales", {
 	paidOutAt: timestamp("paid_out_at", { withTimezone: true }),
 });
 
+export const offerType = pgEnum("offer_type", ["miete", "kauf", "tausch", "leihe", "dienst", "werk"]);
+export const offerStatus = pgEnum("offer_status", ["draft", "active", "closed", "blocked"]);
+export const priceUnit = pgEnum("price_unit", ["einmalig", "monatlich", "taeglich", "keiner"]);
+export const agreementStatus = pgEnum("agreement_status", [
+	"requested",
+	"declined",
+	"withdrawn",
+	"awaiting_fee",
+	"concluded",
+]);
+
+/** A contract a user offers from a template (rent, sale, swap, loan, service, work) */
+export const offers = pgTable(
+	"offers",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		providerId: uuid("provider_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		type: offerType("type").notNull(),
+		title: text("title").notNull(),
+		/** Subject of the contract; appears in the contract text */
+		description: text("description").notNull(),
+		city: text("city").notNull(),
+		images: text("images").array().notNull().default(sql`'{}'::text[]`),
+		/** In cents; 0 for loans and swaps */
+		price: integer("price").notNull().default(0),
+		priceUnit: priceUnit("price_unit").notNull(),
+		/** Monthly contracts: minimum term in months */
+		minTermMonths: integer("min_term_months"),
+		/** Monthly contracts: notice period in weeks (2 or 4) */
+		noticeWeeks: integer("notice_weeks"),
+		/** Daily rent and loans: longest period in days */
+		maxDays: integer("max_days"),
+		/** Rent: deposit in cents */
+		deposit: integer("deposit").notNull().default(0),
+		/** Items: condition, see CONDITIONS */
+		condition: text("condition"),
+		knownDefects: text("known_defects"),
+		/** Swap: what the provider wants in exchange */
+		exchangeWanted: text("exchange_wanted"),
+		/** Work: days until the result is delivered */
+		deliveryDays: integer("delivery_days"),
+		/** Work: rights of use the customer gets (keine, einfach, ausschliesslich) */
+		rights: text("rights"),
+		handover: text("handover"),
+		paymentMethod: text("payment_method"),
+		status: offerStatus("status").notNull().default("draft"),
+		/** The provider declared to act as a private person, not as a trader (§ 312l BGB, Art. 246d EGBGB) */
+		privateDeclaredAt: timestamp("private_declared_at", { withTimezone: true }),
+		blockedReason: text("blocked_reason"),
+		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	},
+	(t) => [index("offers_provider_idx").on(t.providerId), index("offers_status_idx").on(t.status)],
+);
+
+/** A customer's request for an offer and, once accepted, the concluded contract with its fixed text */
+export const agreements = pgTable(
+	"agreements",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		/** Human readable contract number, e.g. VM-2026-4F7K2Q */
+		number: text("number").notNull().unique(),
+		offerId: uuid("offer_id")
+			.notNull()
+			.references(() => offers.id, { onDelete: "restrict" }),
+		providerId: uuid("provider_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "restrict" }),
+		customerId: uuid("customer_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "restrict" }),
+		status: agreementStatus("status").notNull().default("requested"),
+		message: text("message"),
+		/** Swap: what the customer gives */
+		customerItem: text("customer_item"),
+		startDate: date("start_date"),
+		endDate: date("end_date"),
+		/** Terms the customer requested, fixed at request time */
+		terms: text("terms").notNull(),
+		templateVersion: text("template_version").notNull(),
+		/** Value of the contract in cents (basis of the fee) and the fee the provider pays Vertragsmarkt */
+		value: integer("value").notNull(),
+		fee: integer("fee").notNull(),
+		feeSessionId: text("fee_session_id"),
+		feePaidAt: timestamp("fee_paid_at", { withTimezone: true }),
+		/** The provider asked to start the service before the withdrawal period ended (§ 356 Abs. 4 BGB) */
+		feeWaiverAt: timestamp("fee_waiver_at", { withTimezone: true }),
+		/** Complete contract document with both parties, fixed when concluded, and its SHA-256 */
+		document: text("document"),
+		documentHash: text("document_hash"),
+		requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+		respondedAt: timestamp("responded_at", { withTimezone: true }),
+		concludedAt: timestamp("concluded_at", { withTimezone: true }),
+		terminatedAt: timestamp("terminated_at", { withTimezone: true }),
+		terminatedBy: uuid("terminated_by"),
+		/** ISO date the contract ends after a notice */
+		terminationEffective: date("termination_effective"),
+	},
+	(t) => [
+		index("agreements_provider_idx").on(t.providerId),
+		index("agreements_customer_idx").on(t.customerId),
+		index("agreements_offer_idx").on(t.offerId),
+	],
+);
+
+/** Notices about illegal or forbidden listings (Art. 16 DSA) */
+export const reports = pgTable("reports", {
+	id: uuid("id").primaryKey().defaultRandom(),
+	/** "angebot" (own contract) or "vertrag" (contract transfer) */
+	targetType: text("target_type").notNull(),
+	targetId: uuid("target_id").notNull(),
+	reason: text("reason").notNull(),
+	explanation: text("explanation").notNull(),
+	reporterName: text("reporter_name").notNull(),
+	reporterEmail: text("reporter_email").notNull(),
+	reporterId: uuid("reporter_id"),
+	/** open, blocked, rejected */
+	status: text("status").notNull().default("open"),
+	decision: text("decision"),
+	decidedAt: timestamp("decided_at", { withTimezone: true }),
+	createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Anonymous page view counter: no cookies, IP addresses or user ids */
 export const pageViews = pgTable(
 	"page_views",
@@ -129,6 +264,20 @@ export const salesRelations = relations(sales, ({ one }) => ({
 	seller: one(users, { fields: [sales.sellerId], references: [users.id] }),
 }));
 
+export const offersRelations = relations(offers, ({ one, many }) => ({
+	provider: one(users, { fields: [offers.providerId], references: [users.id] }),
+	agreements: many(agreements),
+}));
+
+export const agreementsRelations = relations(agreements, ({ one }) => ({
+	offer: one(offers, { fields: [agreements.offerId], references: [offers.id] }),
+	provider: one(users, { fields: [agreements.providerId], references: [users.id], relationName: "provider" }),
+	customer: one(users, { fields: [agreements.customerId], references: [users.id], relationName: "customer" }),
+}));
+
+export type Offer = typeof offers.$inferSelect;
+export type Agreement = typeof agreements.$inferSelect;
+export type Report = typeof reports.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Contract = typeof contracts.$inferSelect;
 export type Sale = typeof sales.$inferSelect;

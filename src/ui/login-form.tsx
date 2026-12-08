@@ -84,6 +84,9 @@ export function LoginForm({ next, google, error }: GoogleProps & { error?: strin
 						</p>
 					)}
 					<SubmitButton pending={pending}>Anmelden</SubmitButton>
+					<Link href="/passwort-vergessen" className="text-center text-sm underline underline-offset-4">
+						Passwort vergessen?
+					</Link>
 				</form>
 				<p className="mt-4 text-center text-sm text-muted-foreground">
 					Noch kein Konto?{" "}

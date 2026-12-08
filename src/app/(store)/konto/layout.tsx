@@ -6,6 +6,9 @@ const links = [
 	{ href: "/konto", label: "Meine Verträge" },
 	{ href: "/konto/kaeufe", label: "Meine Käufe" },
 	{ href: "/konto/auszahlung", label: "Auszahlung" },
+	{ href: "/konto/angebote", label: "Meine Angebote" },
+	{ href: "/konto/abschluesse", label: "Anfragen & Verträge" },
+	{ href: "/konto/daten", label: "Persönliche Daten" },
 ];
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {

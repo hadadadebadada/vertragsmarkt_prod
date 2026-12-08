@@ -13,6 +13,7 @@ import {
 import { Markdown } from "@/ui/markdown";
 import { BuyButton } from "@/ui/marketplace/buy-button";
 import { InfoDot } from "@/ui/marketplace/info-dot";
+import { ReportForm } from "@/ui/report-form";
 import { YnsLink } from "@/ui/yns-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -182,6 +183,9 @@ export default async function MarketContractPage(props: {
 						<Markdown source={contract.description} />
 					</div>
 				)}
+				<div className="mt-6">
+					<ReportForm targetType="vertrag" targetId={contract.id} />
+				</div>
 			</div>
 
 			<aside className="grid content-start gap-4 rounded-2xl border bg-white dark:bg-background p-6 shadow-md lg:col-span-5">

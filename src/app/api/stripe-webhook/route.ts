@@ -1,6 +1,7 @@
 import { env } from "@/env.mjs";
 import { completePurchase, releasePurchase } from "@/lib/marketplace";
 import { ensureSubscriptionEnds } from "@/lib/monthly-payment";
+import { completeFee, releaseFee } from "@/lib/offers";
 import { unpackPromise } from "@/lib/utils";
 import * as Commerce from "commerce-kit";
 import { cartMetadataSchema } from "commerce-kit/internal";
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
 	switch (event.type) {
 		case "payment_intent.succeeded": {
 			// Marketplace purchases are handled via checkout.session.* below
-			if (event.data.object.metadata.contract_id) break;
+			if (event.data.object.metadata.contract_id || event.data.object.metadata.agreement_id) break;
 
 			const metadata = cartMetadataSchema.parse(event.data.object.metadata);
 			if (metadata.taxCalculationId) {
@@ -80,12 +81,17 @@ export async function POST(request: Request) {
 			if (session.mode === "payment" && session.metadata?.contract_id) {
 				await completePurchase(session);
 			}
+			// Fee for a contract from an offer: the provider accepted, conclude the contract
+			if (session.mode === "payment" && session.metadata?.agreement_id) {
+				await completeFee(session);
+			}
 			break;
 		}
 
 		case "checkout.session.expired":
 		case "checkout.session.async_payment_failed":
 			await releasePurchase(event.data.object);
+			await releaseFee(event.data.object);
 			break;
 
 		default:

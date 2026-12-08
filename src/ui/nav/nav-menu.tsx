@@ -13,6 +13,8 @@ const links = [
 	})),
 	{ label: "Marktplatz", href: "/marktplatz" },
 	{ label: "Vertrag verkaufen", href: "/verkaufen" },
+	{ label: "Angebote", href: "/angebote" },
+	{ label: "Vertrag erstellen", href: "/vertrag-erstellen" },
 ];
 
 export const NavMenu = () => {

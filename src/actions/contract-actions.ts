@@ -137,6 +137,12 @@ export async function saveContractAction(
 	if (typeof id === "string" && id) {
 		const existing = await getOwnContract(user.id, id);
 		if (!existing) return { error: "Vertrag nicht gefunden.", values };
+		if (existing.blockedReason && wantsPublish) {
+			return {
+				error: "Dieser Vertrag wurde von Vertragsmarkt gesperrt und kann nicht veröffentlicht werden.",
+				values,
+			};
+		}
 		if (lockedForSeller(existing)) {
 			return {
 				error: "Dieser Vertrag wird gerade gekauft oder ist verkauft und kann nicht geändert werden.",
@@ -186,7 +192,7 @@ export async function setContractStatusAction(formData: FormData) {
 	if (status !== "active" && status !== "draft") throw new Error("Invalid status");
 
 	const contract = await getOwnContract(user.id, id);
-	if (!contract || lockedForSeller(contract)) {
+	if (!contract || lockedForSeller(contract) || (status === "active" && contract.blockedReason)) {
 		redirect("/konto?fehler=gesperrt");
 	}
 	if (
@@ -280,6 +286,7 @@ export async function savePayoutAction(
 		const contract = await getOwnContract(user.id, contractId);
 		if (
 			contract?.status === "draft" &&
+			!contract.blockedReason &&
 			Object.keys(publishErrors(contract, !!contract.transferCommitmentAt)).length === 0
 		) {
 			await getDb()
